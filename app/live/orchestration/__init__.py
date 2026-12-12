@@ -1,0 +1,298 @@
+"""Request-local graph with a single writer for typed task results."""
+
+import asyncio
+from collections.abc import Mapping
+from typing import Any, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+from app.core.exceptions import GuardrailError
+from app.guardrails.injection import detect_prompt_injection
+from app.live.contracts import (
+    Analysis,
+    Answer,
+    Capability,
+    Draft,
+    Handler,
+    LiveContext,
+    LiveRequest,
+    LiveResult,
+    Progress,
+    TaskInput,
+    TaskPlan,
+    TaskResult,
+    TaskSpec,
+)
+from app.providers.base import LLMProvider
+from app.providers.fake import OfflineLLMProvider
+from app.providers.json_parser import parse_model
+
+from .budget import BudgetLimits, SharedBudget
+from .plan import Edges, bind, template, validate
+
+
+class State(TypedDict, total=False):
+    context: LiveContext
+    request: LiveRequest
+    budget: SharedBudget
+    handlers: Mapping[Capability, Handler]
+    progress: Progress | None
+    plan: TaskPlan
+    result: LiveResult
+
+
+def finish(state: State, **values: Any) -> dict[str, LiveResult]:
+    ctx = state["context"]
+    return {
+        "result": LiveResult(
+            trace_id=ctx.trace_id,
+            conversation_id=ctx.conversation_id,
+            usage=state["budget"].usage(),
+            **values,
+        )
+    }
+
+
+async def route(state: State) -> dict[str, Any]:
+    req = state["request"]
+    ctx = state["context"]
+    progress = state["progress"]
+    if progress:
+        await progress("route", "started")
+    try:
+        detect_prompt_injection(req.message)
+        if req.style:
+            detect_prompt_injection(req.style)
+    except GuardrailError:
+        return finish(
+            state, kind="REFUSE", status="refused", answer="请求无法处理。", error_code="guardrail"
+        )
+    if req.message.strip("，,！!？? ") in (
+        "你好",
+        "你有什么功能",
+        "你能做什么",
+        "你好，你有什么功能",
+        "你好，你能做什么",
+    ):
+        names = {"qa": "直播问答", "analysis": "弹幕分析", "draft": "弹幕草稿"}
+        return finish(
+            state,
+            kind="DIRECT",
+            status="ok",
+            answer="当前可用功能为" + "、".join(names[c] for c in state["handlers"]) + "。"
+            if state["handlers"]
+            else "直播功能暂未启用。",
+        )
+    if not ctx.targets:
+        return finish(
+            state,
+            kind="CLARIFY",
+            status="clarify",
+            missing_fields=("live_session_ids",),
+            answer="请指定直播场次。",
+        )
+    return {"plan": template(ctx, req)}
+
+
+def project(task: TaskSpec, done: dict[str, TaskResult]) -> tuple[TaskInput, ...] | None:
+    values: dict[str, dict[str, Any]] = {}
+    for ref in task.inputs:
+        prev = done[ref.task_id]
+        if prev.status != "ok" and not (prev.status == "partial" and ref.allow_partial):
+            return None
+        value = getattr(prev.typed_output, ref.field, None)
+        if not value:
+            return None
+        values.setdefault(ref.task_id, {})[ref.field] = value
+    return tuple(TaskInput(task_id=k, **v) for k, v in values.items())
+
+
+async def dispatch(
+    state: State, task: TaskSpec, inputs: tuple[TaskInput, ...] | None
+) -> TaskResult:
+    handler = state["handlers"].get(task.capability)
+
+    def failure(**kwargs: Any) -> TaskResult:
+        return TaskResult(task_id=task.task_id, capability=task.capability, **kwargs)
+
+    if inputs is None:
+        return failure(status="skipped", error_code="dependency_failed")
+    if handler is None:
+        return failure(status="unavailable", error_code="unavailable")
+    budget = state["budget"]
+    progress = state["progress"]
+    if progress:
+        await progress(task.capability, "started")
+    try:
+        if not budget.remaining_seconds():
+            raise TimeoutError
+        ctx = state["context"]
+        scoped = ctx.model_copy(
+            update=dict(
+                targets=task.targets, scope=ctx.scope.model_copy(update=dict(ranges=task.targets))
+            )
+        )
+        async with asyncio.timeout(budget.remaining_seconds()):
+            result = await handler(task, scoped, inputs, budget)
+        if result.task_id != task.task_id or result.capability != task.capability:
+            raise ValueError("task mismatch")
+        for ref in result.evidence_refs:
+            if not any(
+                (ref.room_id, ref.live_session_id, ref.source_type)
+                == (t.room_id, t.live_session_id, t.source_type)
+                and t.from_ms <= ref.start_ms < ref.end_ms <= t.to_ms
+                for t in task.targets
+            ):
+                return failure(status="failed", error_code="forbidden")
+        if (
+            isinstance(result.typed_output, Analysis)
+            and result.typed_output.window not in task.targets
+        ):
+            return failure(status="failed", error_code="forbidden")
+    except TimeoutError:
+        result = failure(status="failed", error_code="timeout")
+    except Exception:
+        result = failure(status="failed", error_code="failed")
+    if progress:
+        await progress(task.capability, "completed" if result.typed_output else "failed")
+    return result
+
+
+async def execute(state: State) -> dict[str, LiveResult]:
+    tasks = state["plan"].tasks
+    done: dict[str, TaskResult] = {}
+    while len(done) < len(tasks):
+        ready = [t for t in tasks if t.task_id not in done and done.keys() >= set(t.depends_on)]
+        async with asyncio.TaskGroup() as tg:
+            batch = [
+                tg.create_task(dispatch(state, t, project(t, done)))
+                for t in ready[: state["budget"].limits.concurrency]
+            ]
+        for future in batch:
+            item = future.result()
+            if item.error_code in ("forbidden", "unauthenticated", "guardrail"):
+                return finish(
+                    state,
+                    kind="REFUSE",
+                    status="refused",
+                    answer="请求无法处理。",
+                    error_code=item.error_code,
+                )
+            done[item.task_id] = item
+    results = tuple(done[t.task_id] for t in tasks)
+    lines = []
+    for r in results:
+        out = r.typed_output
+        if isinstance(out, Answer):
+            lines.append(out.text)
+        elif isinstance(out, Analysis):
+            lines.append(f"弹幕共 {out.message_count} 条。" + "、".join(out.topics))
+        elif isinstance(out, Draft):
+            lines.extend(c.text for c in out.candidates)
+    status = (
+        "ok"
+        if all(r.status == "ok" for r in results)
+        else "partial"
+        if lines
+        else "empty"
+        if all(r.status == "empty" for r in results)
+        else "unavailable"
+    )
+    return finish(
+        state,
+        kind="TASK",
+        status=status,
+        answer="\n".join(lines) or ("未找到内容。" if status == "empty" else "所需能力暂不可用。"),
+        results=results,
+        citations=tuple(c for r in results for c in r.evidence_refs),
+        warnings=tuple(w for r in results for w in r.warnings),
+        error_code=next((r.error_code for r in results if r.error_code), None),
+    )
+
+
+def next_node(state: State) -> str:
+    return END if "result" in state else "execute"
+
+
+class LiveGraph:
+    def __init__(self, llm: LLMProvider, limits: BudgetLimits = BudgetLimits()):
+        self.llm = llm
+        self.limits = limits
+        graph = StateGraph(State)
+        graph.add_node("route", route)
+        graph.add_node("planning", self.plan)
+        graph.add_node("execute", execute)
+        graph.add_edge(START, "route")
+        graph.add_conditional_edges("route", next_node, {END: END, "execute": "planning"})
+        graph.add_conditional_edges("planning", next_node, {END: END, "execute": "execute"})
+        graph.add_edge("execute", END)
+        self.graph = graph.compile()
+
+    async def plan(self, state: State) -> dict[str, Any]:
+        plan = state["plan"]
+        ctx = state["context"]
+        try:
+            validate(plan, ctx, self.limits.max_tasks)
+        except ValueError:
+            return finish(
+                state,
+                kind="TASK",
+                status="unavailable",
+                error_code="invalid_plan",
+                answer="无法在当前范围执行任务。",
+            )
+        if (
+            len(plan.tasks) == 1
+            or isinstance(self.llm, OfflineLLMProvider)
+            or not state["handlers"]
+        ):
+            return {"plan": plan}
+        budget = state["budget"]
+        spec = {t.task_id: t.capability for t in plan.tasks}
+        prompt = f"只返回 JSON，dependencies 为每个任务 ID 到输入数组的映射。独立项用 []。只有 draft 可依赖 analysis 的 topics 和 sentiment 或 qa 的 claims，每项含 task_id 和 field。任务 {spec}"
+        text = state["request"].message
+        ticket = await budget.reserve("model", len((prompt + text).encode()) + 512)
+        if ticket is None:
+            return finish(
+                state,
+                kind="TASK",
+                status="unavailable",
+                error_code="budget_exhausted",
+                answer="请求预算不足。",
+            )
+        tokens = None
+        try:
+            async with asyncio.timeout(budget.remaining_seconds()):
+                response = await self.llm.generate(
+                    [{"role": "system", "content": prompt}, {"role": "user", "content": text}],
+                    max_tokens=512,
+                    response_format={"type": "json_object"},
+                )
+            tokens = response.usage.total_tokens or None
+            bound = bind(plan, parse_model(response.content, Edges))
+            validate(bound, ctx, self.limits.max_tasks)
+            return {"plan": bound}
+        except Exception:
+            # One deterministic repair. Never rerun a completed branch.
+            if state["progress"]:
+                await state["progress"]("replan", "started")
+            return {"plan": plan.model_copy(update={"plan_revision": 2})}
+        finally:
+            await budget.settle(ticket, tokens=tokens)
+
+    async def run(
+        self,
+        context: LiveContext,
+        request: LiveRequest,
+        handlers: Mapping[Capability, Handler],
+        progress: Progress | None = None,
+    ) -> LiveResult:
+        state: State = dict(
+            context=context,
+            request=request,
+            budget=SharedBudget(self.limits),
+            handlers=handlers,
+            progress=progress,
+        )
+        result: LiveResult = (await self.graph.ainvoke(state))["result"]
+        return result

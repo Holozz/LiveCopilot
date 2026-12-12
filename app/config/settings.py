@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     app_name: str = "adaptive-rag-cs"
     log_level: str = "INFO"
     api_v1_prefix: str = "/api/v1"
+    live_enabled: bool = False
+    streamhub_auth_url: str = ""
+    streamhub_live_url: str = ""
+    streamhub_copilot_token: SecretStr = SecretStr("")
 
     deepseek_api_key: SecretStr = SecretStr("")
     deepseek_base_url: str = "https://api.deepseek.com"
