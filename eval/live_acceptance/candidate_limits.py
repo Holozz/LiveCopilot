@@ -18,6 +18,7 @@ from app.live.contracts import (
     Limits,
     LiveEvent,
     SearchSpec,
+    Source,
     Target,
 )
 from app.live.indexing import chunks_for
@@ -27,7 +28,7 @@ from app.live.storage import SqlEventStore, metadata
 
 NOW = datetime(2026, 12, 13, tzinfo=UTC)
 GOLD = {"2", "12", "24"}
-SOURCE = dict(room_id="42", live_session_id="501", source_type="danmaku")
+SOURCE = Source(room_id="42", live_session_id="501", source_type="danmaku").model_dump()
 TARGET = Target(
     **SOURCE,
     from_ms=0,
