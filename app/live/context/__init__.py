@@ -15,7 +15,7 @@ def _stamp(now: datetime) -> str:
     return now.isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
-def _contains(grant: Target, target: Target) -> bool:
+def contains_target(grant: Target, target: Target) -> bool:
     return (
         (grant.room_id, grant.live_session_id, grant.source_type, grant.started_at_utc)
         == (target.room_id, target.live_session_id, target.source_type, target.started_at_utc)
@@ -125,6 +125,9 @@ class LiveContextProvider:
             raw = minutes[1] if minutes else "5"
             lower = as_of - timedelta(minutes=int({"五": "5", "十": "10", "一": "1"}.get(raw, raw)))
         targets = []
+        # Keep the original permission boundary for sentences crossing the
+        # query start. Never grant access beyond the request's frozen anchor.
+        allowed = []
         for g in grants:
             if yesterday and g.started_at_utc.astimezone(zone).date() != as_of.astimezone(
                 zone
@@ -133,10 +136,12 @@ class LiveContextProvider:
             start = max(g.from_ms, (lower - g.started_at_utc) // MS) if lower else g.from_ms
             end = min(g.to_ms, (as_of - g.started_at_utc) // MS)
             if start < end:
+                allowed.append(g.model_copy(update=dict(to_ms=end)))
                 targets.append(g.model_copy(update=dict(from_ms=start, to_ms=end)))
         sessions = {(t.room_id, t.live_session_id) for t in targets}
         if direct:
             targets = []
+            allowed = []
         elif len({t.room_id for t in targets}) > 1:
             return clarify("live_session_ids")
         elif not sessions or len(sessions) != max(1, len(set(ids))):
@@ -149,7 +154,7 @@ class LiveContextProvider:
         return LiveContext(
             trace_id=trace_id,
             conversation_id=request.conversation_id,
-            scope=scope.model_copy(update={"ranges": tuple(targets)}),
+            scope=scope.model_copy(update={"ranges": tuple(allowed)}),
             as_of=as_of,
             timezone=name,
             targets=tuple(targets),
@@ -159,7 +164,7 @@ class LiveContextProvider:
         if (
             scope.expires_at_utc <= self.clock()
             or not targets
-            or not all(any(_contains(g, t) for g in scope.ranges) for t in targets)
+            or not all(any(contains_target(g, t) for g in scope.ranges) for t in targets)
         ):
             return False
         try:
@@ -178,5 +183,5 @@ class LiveContextProvider:
             fresh.principal_id == scope.principal_id
             and fresh.authz_version == scope.authz_version
             and min(fresh.expires_at_utc, scope.expires_at_utc) > self.clock()
-            and all(any(_contains(g, t) for g in fresh.ranges) for t in targets)
+            and all(any(contains_target(g, t) for g in fresh.ranges) for t in scope.ranges)
         )
