@@ -8,6 +8,7 @@ from langgraph.graph import END, START, StateGraph
 
 from app.core.exceptions import GuardrailError
 from app.guardrails.injection import detect_prompt_injection
+from app.live.context import contains_target
 from app.live.contracts import (
     Analysis,
     Answer,
@@ -127,9 +128,14 @@ async def dispatch(
         if not budget.remaining_seconds():
             raise TimeoutError
         ctx = state["context"]
+        grants = tuple(
+            g for g in ctx.scope.ranges if any(contains_target(g, t) for t in task.targets)
+        )
+        if not all(any(contains_target(g, t) for g in grants) for t in task.targets):
+            return failure(status="failed", error_code="forbidden")
         scoped = ctx.model_copy(
             update=dict(
-                targets=task.targets, scope=ctx.scope.model_copy(update=dict(ranges=task.targets))
+                targets=task.targets, scope=ctx.scope.model_copy(update=dict(ranges=grants))
             )
         )
         async with asyncio.timeout(budget.remaining_seconds()):
@@ -140,7 +146,12 @@ async def dispatch(
             if not any(
                 (ref.room_id, ref.live_session_id, ref.source_type)
                 == (t.room_id, t.live_session_id, t.source_type)
-                and t.from_ms <= ref.start_ms < ref.end_ms <= t.to_ms
+                and ref.start_ms < t.to_ms
+                and t.from_ms < ref.end_ms
+                and any(
+                    contains_target(g, t) and g.from_ms <= ref.start_ms and ref.end_ms <= g.to_ms
+                    for g in grants
+                )
                 for t in task.targets
             ):
                 return failure(status="failed", error_code="forbidden")
@@ -149,6 +160,8 @@ async def dispatch(
             and result.typed_output.window not in task.targets
         ):
             return failure(status="failed", error_code="forbidden")
+    except PermissionError:
+        result = failure(status="failed", error_code="forbidden")
     except TimeoutError:
         result = failure(status="failed", error_code="timeout")
     except Exception:
