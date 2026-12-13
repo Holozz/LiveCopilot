@@ -9,6 +9,7 @@ from app.live.orchestration.budget import BudgetLimits, SharedBudget
 from app.live.qa import QuestionHandler
 from app.live.retrieval import LiveRetrieval
 from app.live.storage import SqlEventStore, metadata
+from app.live.summaries import SummaryBuilder
 from app.providers.base import LLMResponse
 from tests.live.shared.fakes import AS_OF, CONTEXT, DANMAKU, TRANSCRIPT, Clock
 
@@ -63,6 +64,44 @@ async def seed(store):
     await store.append_page(
         DANMAKU, (event("3", 485000, "Redis 好快！", target=DANMAKU),), "3", complete=True
     )
+
+
+async def test_reaction_locates_nearby_transcript_without_claiming_cause(store):
+    await seed(store)
+    await store.append(event("4", 486000, "哈哈哈", target=DANMAKU))
+    await store.append(event("5", 300000, "不相关"))
+    result = await run(store, "主播刚才为什么突然笑了")
+    assert {c.event_id for c in result.evidence_refs} == {"1", "2", "4"}
+    assert "不足以确认原因" in result.typed_output.text
+    assert "弹幕不能证明" in result.typed_output.text
+    restricted = await run(store, "主播为什么突然笑了", targets=(DANMAKU,))
+    assert restricted.error_code == "insufficient_evidence"
+
+
+async def test_reaction_alone_does_not_answer_speaker_question(store):
+    await store.append(event("4", 486000, "哈哈哈", target=DANMAKU))
+    result = await run(store, "主播为什么突然笑了")
+    assert result.error_code == "insufficient_evidence" and not result.evidence_refs
+
+
+@pytest.mark.parametrize("published", [False, True])
+async def test_closed_summary_uses_verified_sources_or_falls_back(store, published):
+    await seed(store)
+    if published:
+        await SummaryBuilder(store).refresh(CONTEXT.scope, TRANSCRIPT)
+    retrieval = AsyncMock()
+    retrieval.search.side_effect = LiveRetrieval(store, clock=Clock().now).search
+    handler = QuestionHandler(retrieval, store, use_summaries=True)
+    result = await handler(
+        TaskSpec(task_id="q", capability="qa", goal="总结主播发言", targets=(TRANSCRIPT,)),
+        CONTEXT,
+        (),
+        SharedBudget(BudgetLimits()),
+    )
+    assert [c.args[1].operation for c in retrieval.search.await_args_list] == (
+        ["summary"] if published else ["summary", "range"]
+    )
+    assert result.evidence_refs and "Redis" in result.typed_output.text
 
 
 async def test_mention_time_uses_transcript_and_no_model(store):

@@ -86,7 +86,10 @@ class LiveRuntime:
             ranker = CrossEncoderRerankProvider(s) if s.cross_encoder_configured else None
             retrieval = LiveRetrieval(store, index, ranker)
             self.handlers["qa"] = QuestionHandler(
-                retrieval, store, self.llm if s.llm_configured else None
+                retrieval,
+                store,
+                self.llm if s.llm_configured else None,
+                use_summaries=s.live_summaries_enabled,
             )
         if s.live_analysis_enabled:
             self.handlers["analysis"] = AnalysisHandler(store, read_live=True)

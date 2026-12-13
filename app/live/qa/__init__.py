@@ -201,10 +201,18 @@ def _followup(
 class QuestionHandler:
     """Read from T08 and re-verify exact event revisions through T05."""
 
-    def __init__(self, retrieval: Retrieval, store: EventStore, llm: LLMProvider | None = None):
+    def __init__(
+        self,
+        retrieval: Retrieval,
+        store: EventStore,
+        llm: LLMProvider | None = None,
+        *,
+        use_summaries: bool = False,
+    ):
         self.retrieval = retrieval
         self.store = store
         self.llm = llm
+        self.use_summaries = use_summaries
 
     async def _ask(
         self,
@@ -335,6 +343,29 @@ class QuestionHandler:
             return self._insufficient(task, ("指定时间不在本轮可查询范围内。",))
 
         spec = _initial(task, targets, point)
+        if (
+            self.use_summaries
+            and spec.operation == "range"
+            and point is None
+            and re.search("总结|概括", task.goal)
+            and all(t.ended_at_utc is not None and t.from_ms == 0 for t in targets)
+        ):
+            spec = SearchSpec(
+                operation="summary", granularity="session", targets=targets, page_size=16
+            )
+
+        # Audience reactions can locate a moment, but cannot establish what a speaker said.
+        reactions = tuple(t for t in task.targets if t.source_type == "danmaku")
+        if (
+            source == "transcript"
+            and reactions
+            and point is None
+            and "笑" in task.goal
+            and _CAUSE.search(task.goal)
+            and not _MENTION_TIME.search(task.goal)
+            and len({_source(t)[:2] for t in task.targets}) == 1
+        ):
+            spec = SearchSpec(operation="keyword", targets=reactions, query="哈哈", limits=_LIMITS)
         seen: set[str] = set()
         candidates: dict[EventRef, Evidence] = {}
         warnings: list[WarningCode] = []
@@ -349,6 +380,31 @@ class QuestionHandler:
                 break
             seen.add(fingerprint)
             last = await self.retrieval.search(context.scope, spec, budget)
+            if spec.operation == "summary" and (
+                not last.items or {_source(t) for t in targets} != {_source(i) for i in last.items}
+            ):
+                spec = _initial(task, targets, point)
+                continue
+            if source == "transcript" and spec.targets == reactions:
+                matches = {_ref(item): item for item in last.items if "哈哈" in item.text}
+                anchors = await self._verify(matches, context, reactions) if matches else {}
+                anchor_row = next((r for r in anchors.values() if "哈哈" in (r.text or "")), None)
+                windows = tuple(
+                    window
+                    for t in targets
+                    if anchor_row and (window := _point_window(t, anchor_row.start_ms, 20_000))
+                )
+                if not windows:
+                    spec = _initial(task, targets, point)
+                    continue
+                assert anchor_row is not None
+                warnings.extend(last.warnings)
+                candidates[_ref(anchor_row)] = matches[_ref(anchor_row)]
+                targets = windows + reactions
+                spec = SearchSpec(operation="range", targets=windows, page_size=16)
+                replanned = True
+                gaps.append("按观众笑声附近的时间查找，弹幕不能证明主播发笑。")
+                continue
             warnings.extend(last.warnings)
             for item in last.items:
                 if any(
@@ -391,6 +447,10 @@ class QuestionHandler:
             rows = dict(list(rows.items())[:8])
             warnings.append("partial_coverage")
             gaps.append("仅列出本轮证据上限内的记录。")
+        if source == "transcript" and rows and not any(
+            row.source_type == "transcript" for row in rows.values()
+        ):
+            return self._insufficient(task, ("笑声附近缺少可核实的主播转写。",), warnings)
         if not rows:
             return self._insufficient(
                 task,
