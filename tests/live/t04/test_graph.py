@@ -12,6 +12,23 @@ from app.providers.fake import OfflineLLMProvider
 from tests.live.shared.fakes import CONTEXT, HANDLERS, Clock, fake_handler
 
 
+async def test_draft_from_topics_without_sentiment():
+    async def literal_analysis(task, *args):
+        result = await fake_handler(task, *args)
+        assert result.typed_output is not None
+        return result.model_copy(
+            update={"typed_output": result.typed_output.model_copy(update={"sentiment": None})}
+        )
+
+    result = await LiveGraph(OfflineLLMProvider()).run(
+        CONTEXT,
+        LiveRequest(message="分析弹幕话题，照着气氛写两条弹幕"),
+        {"analysis": literal_analysis, "draft": fake_handler},
+    )
+    assert result.status == "ok"
+    assert [r.status for r in result.results] == ["ok", "ok"]
+
+
 @pytest.mark.parametrize(
     "text,expected",
     [
