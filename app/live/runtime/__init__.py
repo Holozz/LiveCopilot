@@ -11,8 +11,9 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from app.config.settings import Settings
 from app.infra.rate_limit import RateLimiter
 from app.live.analysis import AnalysisHandler
+from app.live.cache import CachedIndex, MemoryIndexCache
 from app.live.context import LiveContextProvider
-from app.live.contracts import Capability, Handler
+from app.live.contracts import Capability, Handler, Index
 from app.live.index import QdrantIndex
 from app.live.indexing import IndexConsumer
 from app.live.orchestration import LiveGraph
@@ -77,14 +78,24 @@ class LiveRuntime:
             logger.warning("live_storage_unavailable reason=missing_migration")
             return
 
-        store = self.store = SqlEventStore(engine)
-        self.service.store = store
         index = await self._open_index() if s.live_qa_enabled or s.live_worker_enabled else None
+        store = self.store = SqlEventStore(engine, index_version=index.version if index else None)
+        self.service.store = store
         if s.live_qa_enabled:
             from app.live.qa import QuestionHandler
 
             ranker = CrossEncoderRerankProvider(s) if s.cross_encoder_configured else None
-            retrieval = LiveRetrieval(store, index, ranker)
+            read_index: Index | None = index
+            if index is not None and s.live_history_cache_enabled:
+                read_index = CachedIndex(
+                    index,
+                    store,
+                    MemoryIndexCache(),
+                    cache_version="native-bm25-rrf2-event384-v1",
+                    index_version=index.version,
+                    version_for_target=store.candidate_version,
+                )
+            retrieval = LiveRetrieval(store, read_index, ranker)
             self.handlers["qa"] = QuestionHandler(
                 retrieval,
                 store,
