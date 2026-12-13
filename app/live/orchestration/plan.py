@@ -53,7 +53,13 @@ def template(ctx: LiveContext, req: LiveRequest) -> TaskPlan:
     if draft:
         refs: tuple[InputRef, ...] = ()
         if analysis and "另外" not in text:
-            refs = (InputRef(task_id="a", field="topics"), InputRef(task_id="a", field="sentiment"))
+            # Literal topics are available even when sentiment is disabled.
+            refs = (
+                InputRef(task_id="a", field="window"),
+                InputRef(task_id="a", field="topics"),
+            )
+            if "情绪" in text or "情感" in text:
+                refs += (InputRef(task_id="a", field="sentiment"),)
         elif qa and "另外" not in text:
             refs = tuple(
                 InputRef(task_id=t.task_id, field="claims") for t in tasks if t.capability == "qa"
