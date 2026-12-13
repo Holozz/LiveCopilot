@@ -22,6 +22,7 @@ from app.live.contracts import AccessScope, Target
 from app.live.indexing import IndexConsumer
 from app.live.ingress import ClosingPass, StreamHubReplay
 from app.live.storage import SqlEventStore
+from app.live.summaries import SummaryBuilder
 
 from .streamhub import StreamHub
 
@@ -54,7 +55,8 @@ class LiveWorker:
             if token == settings.streamhub_copilot_token:
                 raise ValueError("scope and sync credentials must be distinct")
             self.replay = StreamHubReplay(client, settings.streamhub_live_url, token)
-        if not (self.replay or self.index or settings.live_analysis_enabled):
+        self.summaries = SummaryBuilder(store) if settings.live_summaries_enabled else None
+        if not (self.replay or self.index or settings.live_analysis_enabled or self.summaries):
             raise ValueError("no background operation configured")
         self._closed: set[tuple[str, str]] = set()
         self._closed_attempt: dict[tuple[str, str], float] = {}
@@ -218,6 +220,17 @@ class LiveWorker:
             await self._stage(
                 "analysis",
                 lambda: self._analysis(scope, target),
+                min(_DEADLINE, (scope.expires_at_utc - utcnow()).total_seconds()),
+            )
+        summaries = self.summaries
+        if summaries is not None and closed:
+
+            async def refresh_summaries() -> int:
+                return len(await summaries.refresh(scope, target))
+
+            await self._stage(
+                "summary",
+                refresh_summaries,
                 min(_DEADLINE, (scope.expires_at_utc - utcnow()).total_seconds()),
             )
 
