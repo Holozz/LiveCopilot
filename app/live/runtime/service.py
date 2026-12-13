@@ -12,10 +12,14 @@ from app.core.exceptions import RateLimitError
 from app.core.time import utcnow
 from app.infra.rate_limit import RateLimiter
 from app.live.contracts import (
+    Analysis,
     Capability,
     ContextProvider,
+    EventRef,
+    EventStore,
     Graph,
     Handler,
+    LiveContext,
     LiveRequest,
     LiveResult,
     Progress,
@@ -33,11 +37,38 @@ class LiveService:
         graph: Graph,
         handlers: Mapping[Capability, Handler],
         limiter: RateLimiter,
+        *,
+        store: EventStore | None = None,
     ) -> None:
         self.context = context
         self.graph = graph
         self.handlers = handlers
         self.limiter = limiter
+        self.store = store
+
+    async def _is_current(self, result: LiveResult, context: LiveContext) -> bool:
+        if self.store is None or result.status not in ("ok", "partial"):
+            return True
+        refs = dict.fromkeys(
+            (*result.citations, *(ref for task in result.results for ref in task.evidence_refs))
+        )
+        if refs:
+
+            def key(ref: EventRef) -> EventRef:
+                return EventRef.model_validate(ref.model_dump(include=set(EventRef.model_fields)))
+
+            rows = await self.store.verify(context.scope, tuple(dict.fromkeys(map(key, refs))))
+            visible = {(key(row), row.start_ms, row.end_ms) for row in rows if row.op == "upsert"}
+            if not all((key(ref), ref.start_ms, ref.end_ms) in visible for ref in refs):
+                return False
+        for task in result.results:
+            output = task.typed_output
+            if (
+                isinstance(output, Analysis)
+                and (await self.store.version(output.window)).change_seq != output.processed_through
+            ):
+                return False
+        return utcnow() < context.scope.expires_at_utc if context.targets else True
 
     async def admit(self, principal_id: str) -> None:
         if not await self.limiter.allow(f"live:{principal_id}"):
@@ -69,6 +100,17 @@ class LiveService:
                         status="refused",
                         error_code="forbidden",
                         answer="无权访问请求的内容。",
+                        usage=result.usage,
+                    )
+                elif not await self._is_current(result, resolved):
+                    result = LiveResult(
+                        trace_id=trace_id,
+                        conversation_id=payload.conversation_id,
+                        kind="TASK",
+                        status="unavailable",
+                        answer="直播证据已变化，请重试。",
+                        warnings=("stale_evidence",),
+                        error_code="insufficient_evidence",
                         usage=result.usage,
                     )
         except Exception as exc:

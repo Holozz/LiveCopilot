@@ -19,16 +19,25 @@ class StreamHub:
         self._token = settings.streamhub_copilot_token
         self._client = client
 
+    @property
+    def configured(self) -> bool:
+        return (
+            _origin(self._auth)
+            and _origin(self._live)
+            and bool(self._token.get_secret_value().strip())
+        )
+
     async def authenticate(self, authorization: str, trace_id: str) -> str:
         scheme, _, token = authorization.partition(" ")
         if scheme.lower() != "bearer" or not token.strip():
             raise UnauthorizedError()
-        if not self._auth:
+        if not _origin(self._auth):
             raise AppError("StreamHub identity unavailable", http_status=503)
         try:
             response = await self._client.post(
                 self._auth + "/api/v1/auth/introspect",
                 headers={"Authorization": authorization, "X-Trace-Id": trace_id},
+                follow_redirects=False,
             )
             if response.status_code in {401, 403}:
                 raise UnauthorizedError()
@@ -42,13 +51,14 @@ class StreamHub:
 
     async def fetch_scope(self, payload: dict[str, object]) -> AccessScope:
         token = self._token.get_secret_value()
-        if not self._live or not token:
+        if not _origin(self._live) or not token.strip():
             raise OSError("scope service unavailable")
         try:
             response = await self._client.post(
                 self._live + "/internal/copilot/v1/scope",
                 headers={"Authorization": f"Bearer {token}"},
                 json=payload,
+                follow_redirects=False,
             )
             if response.status_code in {401, 403}:
                 raise PermissionError
@@ -63,3 +73,16 @@ class StreamHub:
             return AccessScope.model_validate(body.get("data"))
         except (httpx.HTTPError, ValidationError) as exc:
             raise OSError("scope service unavailable") from exc
+
+
+def _origin(value: str) -> bool:
+    try:
+        url = httpx.URL(value)
+    except httpx.InvalidURL:
+        return False
+    return bool(
+        url.scheme in ("http", "https")
+        and url.host
+        and url.path == "/"
+        and not (url.userinfo or url.query or url.fragment)
+    )

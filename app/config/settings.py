@@ -3,8 +3,14 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.live.contracts import Id, Session
+
+
+class LiveWorkerSession(Session):
+    principal_id: Id
 
 
 class Settings(BaseSettings):
@@ -24,9 +30,18 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     api_v1_prefix: str = "/api/v1"
     live_enabled: bool = False
+    live_qa_enabled: bool = False
+    live_analysis_enabled: bool = False
+    live_drafts_enabled: bool = False
+    live_index_version: str = ""
+    live_qdrant_url: str = ""
+    live_worker_enabled: bool = False
+    live_worker_sessions: tuple[LiveWorkerSession, ...] = Field(default=(), max_length=32)
+    live_poll_seconds: float = Field(default=3.0, ge=1, le=60)
     streamhub_auth_url: str = ""
     streamhub_live_url: str = ""
     streamhub_copilot_token: SecretStr = SecretStr("")
+    streamhub_copilot_sync_token: SecretStr = SecretStr("")
 
     deepseek_api_key: SecretStr = SecretStr("")
     deepseek_base_url: str = "https://api.deepseek.com"

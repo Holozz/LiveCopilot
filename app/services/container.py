@@ -159,4 +159,9 @@ async def build_container(settings: Settings, seed: bool = False) -> AppContaine
         from app.live.runtime import LiveRuntime
 
         container.live = LiveRuntime(settings, llm, rate_limiter)
+        try:
+            await container.live.start(engine)
+        except BaseException:
+            await container.aclose()
+            raise
     return container
