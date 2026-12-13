@@ -1,3 +1,4 @@
+import asyncio
 import json
 from pathlib import Path
 from unittest.mock import AsyncMock
@@ -7,7 +8,7 @@ import pytest
 from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from app.live.ingress import StreamHubReplay, replay_file
+from app.live.ingress import ClosingPass, StreamHubReplay, replay_file
 from app.live.storage import SqlEventStore, metadata
 from tests.live.shared.fakes import AS_OF, DANMAKU, SCOPE, TRANSCRIPT
 
@@ -55,6 +56,57 @@ async def test_replay_two_pages_overlap_and_close(feed):
     replies.append(("0", httpx.Response(200, json=EXAMPLE["last"])))
     assert await source.sync(store, DANMAKU) == "partial"
     assert store.source_cursor.await_count == 1
+
+
+async def test_closed_resume_preserves_partial_coverage_and_restarts_next_scan(feed):
+    source, replies = feed
+    store = AsyncMock()
+    closing = ClosingPass(DANMAKU)
+    final = {**EXAMPLE["last"]["data"], "coverage": "complete"}
+    replies.extend(
+        [
+            ("0", httpx.Response(200, json=EXAMPLE["ok"])),
+            ("9001", httpx.Response(503)),
+            ("9001", httpx.Response(200, json={"success": True, "data": final})),
+            ("0", httpx.Response(200, json={"success": True, "data": final})),
+        ]
+    )
+    with pytest.raises(httpx.HTTPStatusError):
+        await source.sync(store, DANMAKU, closing=closing)
+    assert closing.after == 9001
+    assert await source.sync(store, DANMAKU, closing=closing) == "partial"
+    assert not store.append_page.await_args.kwargs["complete"]
+    assert await source.sync(store, DANMAKU, closing=closing) == "complete"
+    assert store.append_page.await_args.kwargs["complete"]
+    store.source_cursor.assert_not_awaited()
+
+
+async def test_closed_timeout_during_commit_retries_uncommitted_page(feed):
+    source, replies = feed
+    store = AsyncMock()
+    closing = ClosingPass(DANMAKU)
+    replies.extend(
+        [
+            ("0", httpx.Response(200, json=EXAMPLE["ok"])),
+            ("9001", httpx.Response(200, json=EXAMPLE["last"])),
+            ("9001", httpx.Response(200, json=EXAMPLE["last"])),
+        ]
+    )
+
+    async def commit(target, events, cursor, **kwargs):
+        if cursor == "9002":
+            deadline.reschedule(asyncio.get_running_loop().time())
+            await asyncio.Event().wait()
+
+    deadline = asyncio.timeout(None)
+    with pytest.raises(TimeoutError):
+        async with deadline:
+            store.append_page.side_effect = commit
+            await source.sync(store, DANMAKU, closing=closing)
+    assert closing.after == 9001
+    store.append_page.side_effect = None
+    assert await source.sync(store, DANMAKU, closing=closing) == "partial"
+    assert closing.after == 0
 
 
 @pytest.mark.parametrize(

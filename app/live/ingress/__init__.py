@@ -1,5 +1,6 @@
 """Projection inputs. Use the sync service's session target, never a user's chat window."""
 
+from dataclasses import dataclass
 from datetime import timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
@@ -72,6 +73,15 @@ def _events(page: _Page, target: Target, after: int, limit: int) -> tuple[LiveEv
     return tuple(events)
 
 
+@dataclass
+class ClosingPass:
+    """Progress within one full scan. Restarting the worker safely restarts the scan."""
+
+    target: Target
+    after: int = 0
+    complete: bool = True
+
+
 class StreamHubReplay:
     """Supply an internal service origin and a dedicated sync credential. Caller owns the client."""
 
@@ -111,7 +121,13 @@ class StreamHubReplay:
         return _Page.model_validate(body.get("data"))
 
     async def sync(
-        self, store: "SqlEventStore", target: Target, *, limit: int = 100, overlap_ids: int = 100
+        self,
+        store: "SqlEventStore",
+        target: Target,
+        *,
+        limit: int = 100,
+        overlap_ids: int = 100,
+        closing: ClosingPass | None = None,
     ) -> Literal["partial", "complete"]:
         """Replay overlapping IDs while live. Reconcile a closed session from the start.
 
@@ -131,8 +147,14 @@ class StreamHubReplay:
             and target.to_ms != (target.ended_at_utc - target.started_at_utc) // _MS
         ):
             raise ValueError("incomplete closed session target")
-        after = 0 if closed else max(0, int(await store.source_cursor(target)) - overlap_ids)
-        complete = closed
+        if closing is not None and (not closed or closing.target != target):
+            raise ValueError("closing cursor does not match session bounds")
+        if closed:
+            closing = closing or ClosingPass(target)
+            after, complete = closing.after, closing.complete
+        else:
+            after = max(0, int(await store.source_cursor(target)) - overlap_ids)
+            complete = False
         while True:
             page = await self._read(target, after, limit)
             events = _events(page, target, after, limit)
@@ -141,8 +163,12 @@ class StreamHubReplay:
                 target, events, page.next_after_id, complete=complete and not page.has_more
             )
             if not page.has_more:
+                if closing is not None:
+                    closing.after, closing.complete = 0, True
                 return "complete" if complete else "partial"
             after = int(page.next_after_id)
+            if closing is not None:
+                closing.after, closing.complete = after, complete
 
 
 class _Record(Contract):
