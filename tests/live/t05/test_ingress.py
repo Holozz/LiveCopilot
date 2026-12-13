@@ -149,6 +149,24 @@ async def test_bad_cursor(feed, changes):
     store.append_page.assert_not_awaited()
 
 
+async def test_active_future_message_does_not_advance_cursor(feed):
+    source, replies = feed
+    store = AsyncMock()
+    first = EXAMPLE["ok"]["data"]["items"][0]
+    later = {**first, "message_id": "9002", "created_at_utc": "2026-12-12T10:10:00.000Z"}
+    data = {**EXAMPLE["last"]["data"], "items": [first, later]}
+    store.source_cursor.return_value = "0"
+    replies.append(("0", httpx.Response(200, json={"success": True, "data": data})))
+    assert await source.sync(store, ACTIVE) == "partial"
+    assert store.append_page.await_args.args[2] == "9001"
+    assert [row.event_id for row in store.append_page.await_args.args[1]] == ["9001"]
+    refreshed = ACTIVE.model_copy(update={"to_ms": ACTIVE.to_ms + 1})
+    store.source_cursor.return_value = "9001"
+    replies.append(("8901", httpx.Response(200, json={"success": True, "data": data})))
+    assert await source.sync(store, refreshed) == "partial"
+    assert store.append_page.await_args.args[2] == "9002"
+
+
 async def test_sync_access_and_failures(feed):
     source, replies = feed
     store = AsyncMock()
