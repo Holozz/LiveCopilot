@@ -36,6 +36,7 @@ from app.providers.base import LLMProvider
 from app.providers.json_parser import parse_model
 
 _LIMITS = Limits(sparse_k=50, dense_k=50, fusion_k=30, rerank_n=5)
+_NEIGHBOR_MS = 20_000
 _SOURCE = {"transcript": "主播转写", "danmaku": "观众弹幕", "interaction": "互动记录"}
 _MENTION_TIME = re.compile(r"何时|什么时候|哪一段|哪一分钟|第几秒")
 _ANCHOR = re.compile(r"第\s*(\d{1,9})\s*秒")
@@ -171,6 +172,24 @@ def _initial(task: TaskSpec, targets: tuple[Target, ...], point: int | None) -> 
     )
 
 
+def _neighbor_spec(targets: tuple[Target, ...], anchor: Evidence | LiveEvent) -> SearchSpec | None:
+    for target in targets:
+        if (
+            _source(anchor) == _source(target)
+            and target.from_ms <= anchor.start_ms < anchor.end_ms <= target.to_ms
+        ):
+            window = target.model_copy(
+                update={
+                    "from_ms": max(target.from_ms, anchor.start_ms - _NEIGHBOR_MS),
+                    "to_ms": min(target.to_ms, anchor.end_ms + _NEIGHBOR_MS),
+                }
+            )
+            return SearchSpec(
+                operation="neighbors", targets=(window,), anchor_event=_ref(anchor), page_size=6
+            )
+    return None
+
+
 def _followup(
     spec: SearchSpec,
     page: EvidencePage,
@@ -180,22 +199,13 @@ def _followup(
 ) -> SearchSpec | None:
     if _CAUSE.search(task.goal) and spec.operation != "neighbors":
         for item in page.items:
-            for target in targets:
-                if (
-                    _source(item) == _source(target)
-                    and target.from_ms <= item.start_ms < item.end_ms <= target.to_ms
-                ):
-                    return SearchSpec(
-                        operation="neighbors",
-                        targets=(target,),
-                        anchor_event=_ref(item),
-                        page_size=6,
-                    )
+            if neighbors := _neighbor_spec(targets, item):
+                return neighbors
         if point is not None and not page.items:
             windows = tuple(
                 window
                 for target in targets
-                if (window := _point_window(target, point, 20_000)) is not None
+                if (window := _point_window(target, point, _NEIGHBOR_MS)) is not None
             )
             return SearchSpec(operation="range", targets=windows, page_size=16)
     if page.status != "unavailable" and not page.items and spec.operation in ("hybrid", "keyword"):
@@ -304,7 +314,7 @@ class QuestionHandler:
         context: LiveContext,
         targets: tuple[Target, ...],
         budget: Budget,
-    ) -> SearchSpec | Literal["answer"] | None:
+    ) -> tuple[SearchSpec, ...] | Literal["answer"] | None:
         items = {_ref(item): item for item in page.items[:5]}
         rows = await self._verify(items, context, spec.targets) if items else {}
         chosen = await self._ask(
@@ -348,14 +358,20 @@ class QuestionHandler:
             row = rows.get(chosen.anchor or "")
             if chosen.query is not None or row is None or _source(row)[:2] != _source(target)[:2]:
                 return None
-            window = _point_window(target, row.start_ms, 20_000)
-            return (
-                SearchSpec(operation="range", targets=(window,), page_size=12) if window else None
-            )
+            window = _point_window(target, row.start_ms, _NEIGHBOR_MS)
+            if window is None:
+                return None
+            around = SearchSpec(operation="range", targets=(window,), page_size=12)
+            # Preserve the anchor's own context before spending budget on another source.
+            if _source(row) != _source(target) and (neighbors := _neighbor_spec(targets, row)):
+                return neighbors, around
+            return (around,)
         if chosen.query is None or chosen.anchor is not None:
             return None
-        return SearchSpec(
-            operation=chosen.operation, targets=(target,), query=chosen.query, limits=_LIMITS
+        return (
+            SearchSpec(
+                operation=chosen.operation, targets=(target,), query=chosen.query, limits=_LIMITS
+            ),
         )
 
     async def _verify(
@@ -442,6 +458,7 @@ class QuestionHandler:
         replanned = False
         last: EvidencePage | None = None
         more = False
+        cross_source: SearchSpec | None = None
         for observation in range(3):
             fingerprint = spec.model_dump_json()
             if fingerprint in seen:
@@ -461,7 +478,8 @@ class QuestionHandler:
                 windows = tuple(
                     window
                     for t in targets
-                    if anchor_row and (window := _point_window(t, anchor_row.start_ms, 20_000))
+                    if anchor_row
+                    and (window := _point_window(t, anchor_row.start_ms, _NEIGHBOR_MS))
                 )
                 if not windows:
                     spec = _initial(task, targets, point)
@@ -484,6 +502,11 @@ class QuestionHandler:
                 ):
                     candidates.setdefault(_ref(item), item)
             more = last.next_cursor is not None
+            if cross_source is not None:
+                if more:
+                    warnings.append("partial_coverage")
+                spec, cross_source = cross_source, None
+                continue
             action = None
             if (
                 not replanned
@@ -503,9 +526,13 @@ class QuestionHandler:
                 action = await self._plan_followup(task, spec, last, context, targets, budget)
             if action == "answer":
                 break
-            if isinstance(action, SearchSpec) and action.model_dump_json() in seen:
-                action = None
-            followup = None if replanned else action or _followup(spec, last, targets, task, point)
+            if action and action[0].model_dump_json() not in seen:
+                spec = action[0]
+                if len(action) == 2:
+                    cross_source = action[1]
+                replanned = True
+                continue
+            followup = None if replanned else _followup(spec, last, targets, task, point)
             if followup is not None:
                 spec = followup
                 replanned = True
