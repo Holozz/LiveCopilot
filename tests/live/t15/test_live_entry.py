@@ -12,6 +12,7 @@ from sse_starlette.sse import AppStatus
 from alembic import command
 from alembic.config import Config
 from app.config.settings import Settings
+from app.live.analysis import WindowConsumer
 from app.live.contracts import AccessScope, LiveEvent, Target
 from app.main import create_app
 from app.providers.base import LLMResponse
@@ -24,6 +25,13 @@ DATA = json.loads(
 
 class DraftModel:
     async def generate(self, messages, **kwargs):
+        if "dependencies" in messages[0]["content"]:
+            return LLMResponse(
+                '{"dependencies":{"a":[],"d":[{"task_id":"a","field":"window"},'
+                '{"task_id":"a","field":"topics"}]}}'
+            )
+        if "Redis" in messages[-1]["content"]:
+            return LLMResponse('{"candidates":["Redis 飞起来了，缓存今天状态真好。"]}')
         return LLMResponse('{"candidates":["缓存命中啦，数据库总算能喘口气了。"]}')
 
 
@@ -45,7 +53,8 @@ async def do_replay(monkeypatch, database_url, case):
     now = datetime.now(UTC)
     anchor = now.replace(microsecond=now.microsecond // 1000 * 1000)
     monkeypatch.setattr("app.live.runtime.service.utcnow", lambda: anchor)
-    if case == "draft":
+    modeled = case in ("draft", "compose")
+    if modeled:
         monkeypatch.setattr(
             "app.services.container.DeepSeekProvider", lambda settings: DraftModel()
         )
@@ -54,9 +63,9 @@ async def do_replay(monkeypatch, database_url, case):
             live_enabled=True,
             live_qa_enabled=True,
             live_analysis_enabled=True,
-            live_drafts_enabled=case == "draft",
+            live_drafts_enabled=modeled,
             database_url=database_url,
-            deepseek_api_key=SecretStr("mock") if case == "draft" else SecretStr(""),
+            deepseek_api_key=SecretStr("mock") if modeled else SecretStr(""),
             streamhub_auth_url="http://auth",
             streamhub_live_url="http://live",
             streamhub_copilot_token=SecretStr("mock-scope"),
@@ -130,6 +139,26 @@ async def do_replay(monkeypatch, database_url, case):
                 base_url="http://application",
                 headers={"Authorization": "Bearer caller"},
             ) as client:
+                if case == "compose":
+                    payload = {
+                        "message": "分析最近五分钟弹幕话题，照着气氛写一条弹幕",
+                        "source_types": ["danmaku"],
+                    }
+                    missing = (await client.post(CHAT, json=payload)).json()
+                    assert [r["status"] for r in missing["results"]] == ["partial", "skipped"]
+                    target = test_scope.ranges[-1]
+                    await store.append_page(target, (), "0", complete=True)
+                    version = await store.version(target)
+                    worker = WindowConsumer(store, test_scope, target)
+                    changes = await store.changes("analysis", target, 0, 100)
+                    await worker.process(changes, version, 0)
+                    composed = (await client.post(CHAT, json=payload)).json()
+                    analysis, draft = [r["typed_output"] for r in composed["results"]]
+                    assert analysis["sentiment"] is None
+                    assert "Redis" in draft["candidates"][0]["text"]
+                    assert composed["status"] == "ok"
+                    assert composed["usage"]["model_calls"] == 2
+                    return
                 if case == "analysis":
                     reply = await client.post(
                         CHAT,
@@ -185,6 +214,6 @@ async def do_replay(monkeypatch, database_url, case):
                         assert answer["citations"] == item["citations"]
 
 
-@pytest.mark.parametrize("case", ["qa", "analysis", "draft"])
+@pytest.mark.parametrize("case", ["qa", "analysis", "draft", "compose"])
 async def test_migrated_entry_replay(monkeypatch, database_url, case):
     await do_replay(monkeypatch, database_url, case)
