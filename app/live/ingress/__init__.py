@@ -43,12 +43,15 @@ def _validate_target(event: LiveEvent, target: Target) -> None:
         raise ValueError("event outside replay target")
 
 
-def _events(page: _Page, target: Target, after: int, limit: int) -> tuple[LiveEvent, ...]:
+def _events(
+    page: _Page, target: Target, after: int, limit: int
+) -> tuple[tuple[LiveEvent, ...], bool]:
     if len(page.items) > limit or (not page.items and page.has_more):
         raise ValueError("invalid message page")
     now = utcnow()
     received = now.replace(microsecond=now.microsecond // 1000 * 1000)
     events = []
+    deferred = False
     for msg in page.items:
         if int(msg.message_id) <= after:
             raise ValueError("non-increasing message id")
@@ -66,11 +69,17 @@ def _events(page: _Page, target: Target, after: int, limit: int) -> tuple[LiveEv
             end_ms=start + 1,
             received_at_utc=received,
         )
-        _validate_target(event, target)
-        events.append(event)
+        if target.ended_at_utc is None and event.end_ms > target.to_ms:
+            if (event.room_id, event.live_session_id) != (target.room_id, target.live_session_id):
+                raise ValueError("event outside replay target")
+            deferred = True
+        else:
+            _validate_target(event, target)
+        if not deferred:
+            events.append(event)
     if int(page.next_after_id) != after:
         raise ValueError("cursor does not match the last message id")
-    return tuple(events)
+    return tuple(events), deferred
 
 
 @dataclass
@@ -131,8 +140,8 @@ class StreamHubReplay:
     ) -> Literal["partial", "complete"]:
         """Replay overlapping IDs while live. Reconcile a closed session from the start.
 
-        An ID gap proves nothing about coverage. A stale time bound rejects the whole page
-        so a retry with a refreshed session target can read it without skipping any IDs.
+        An ID gap proves nothing about coverage. While live, stop at the first
+        message beyond the authorized time cutoff so the next pass can retry it.
         """
         if (
             target.source_type != "danmaku"
@@ -157,7 +166,11 @@ class StreamHubReplay:
             complete = False
         while True:
             page = await self._read(target, after, limit)
-            events = _events(page, target, after, limit)
+            events, deferred = _events(page, target, after, limit)
+            if deferred:
+                if events:
+                    await store.append_page(target, events, events[-1].event_id)
+                return "partial"
             complete = complete and page.coverage == "complete"
             await store.append_page(
                 target, events, page.next_after_id, complete=complete and not page.has_more
