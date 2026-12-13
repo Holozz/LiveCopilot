@@ -72,6 +72,43 @@ async def test_prompt_minimum_plan_runs_without_repair(emotion):
     assert all(call.args[0] != "replan" for call in progress.await_args_list)
 
 
+@pytest.mark.parametrize("required", [False, True])
+async def test_replan_only_optional_sentiment_after_analysis(required):
+    llm = AsyncMock()
+    llm.generate.return_value = LLMResponse(
+        json.dumps(
+            {
+                "dependencies": {
+                    "a": [],
+                    "d": [{"task_id": "a", "field": f} for f in ("window", "topics", "sentiment")],
+                }
+            }
+        )
+    )
+    progress = AsyncMock()
+    calls = []
+
+    async def handle(task, *args):
+        calls.append(task.task_id)
+        result = await fake_handler(task, *args)
+        if task.capability == "analysis":
+            output = result.typed_output.model_copy(update={"sentiment": None})
+            return result.model_copy(update={"typed_output": output})
+        assert [ref.field for ref in task.inputs] == ["window", "topics"]
+        return result
+
+    result = await LiveGraph(llm).run(
+        CONTEXT,
+        LiveRequest(message="分析弹幕" + ("情绪" if required else "") + "写两条弹幕"),
+        {"analysis": handle, "draft": handle},
+        progress,
+    )
+    assert calls == (["a"] if required else ["a", "d"])
+    assert result.results[-1].status == ("skipped" if required else "ok")
+    assert sum(c.args[0] == "replan" for c in progress.await_args_list) == int(not required)
+    assert llm.generate.await_count == 1
+
+
 async def test_parallel_and_repair():
     llm = AsyncMock()
     llm.generate.return_value = LLMResponse("bad")

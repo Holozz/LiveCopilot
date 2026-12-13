@@ -177,11 +177,27 @@ async def execute(state: State) -> dict[str, LiveResult]:
     done: dict[str, TaskResult] = {}
     while len(done) < len(tasks):
         ready = [t for t in tasks if t.task_id not in done and done.keys() >= set(t.depends_on)]
+        batch_tasks = ready[: state["budget"].limits.concurrency]
+        for i, task in enumerate(batch_tasks):
+            if task.capability != "draft" or state["plan"].plan_revision != 1:
+                continue
+            if project(task, done) is not None:
+                continue
+            # A planner may add sentiment even when only the window and topics
+            # were requested. Never drop a required field or a source dependency.
+            base = template(state["context"], state["request"])
+            required = next(t for t in base.tasks if t.task_id == task.task_id)
+            extra = set(task.inputs) - set(required.inputs)
+            if (
+                extra
+                and all(r.field == "sentiment" and r.task_id in required.depends_on for r in extra)
+                and project(required, done) is not None
+            ):
+                batch_tasks[i] = required
+                if state["progress"]:
+                    await state["progress"]("replan", "started")
         async with asyncio.TaskGroup() as tg:
-            batch = [
-                tg.create_task(dispatch(state, t, project(t, done)))
-                for t in ready[: state["budget"].limits.concurrency]
-            ]
+            batch = [tg.create_task(dispatch(state, t, project(t, done))) for t in batch_tasks]
         for future in batch:
             item = future.result()
             if item.error_code in ("forbidden", "unauthenticated", "guardrail"):
