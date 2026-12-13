@@ -1,6 +1,7 @@
 """Request-local graph with a single writer for typed task results."""
 
 import asyncio
+import json
 from collections.abc import Mapping
 from typing import Any, TypedDict
 
@@ -262,7 +263,16 @@ class LiveGraph:
             return {"plan": plan}
         budget = state["budget"]
         spec = {t.task_id: t.capability for t in plan.tasks}
-        prompt = f"只返回 JSON，dependencies 为每个任务 ID 到输入数组的映射。独立项用 []。只有 draft 可依赖 analysis 的 topics 和 sentiment 或 qa 的 claims，每项含 task_id 和 field。任务 {spec}"
+        required = {
+            t.task_id: [ref.model_dump(include={"task_id", "field"}) for ref in t.inputs]
+            for t in plan.tasks
+        }
+        prompt = (
+            "只返回 JSON，dependencies 将每个任务 ID 映射到输入数组。独立项用 []。"
+            "保留全部必需输入。只有 draft 可依赖 analysis 的 window、topics 或 qa 的 claims。"
+            "仅在必需输入列出时使用 sentiment。"
+            f"任务 {spec}。最小合法方案 {json.dumps({'dependencies': required})}"
+        )
         text = state["request"].message
         ticket = await budget.reserve("model", len((prompt + text).encode()) + 512)
         if ticket is None:

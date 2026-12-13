@@ -1,4 +1,5 @@
 import asyncio
+import json
 from unittest.mock import AsyncMock
 
 import pytest
@@ -45,6 +46,30 @@ async def test_route(text, expected):
     assert result.usage.model_calls == 0
     if len(expected) == 2:
         assert len(result.results[-1].typed_output.candidates) == 2
+
+
+@pytest.mark.parametrize("emotion", [False, True])
+async def test_prompt_minimum_plan_runs_without_repair(emotion):
+    llm = AsyncMock()
+    progress = AsyncMock()
+
+    async def answer(messages, **kwargs):
+        return LLMResponse(messages[0]["content"].split("最小合法方案 ")[1])
+
+    llm.generate.side_effect = answer
+    result = await LiveGraph(llm).run(
+        CONTEXT,
+        LiveRequest(message="分析弹幕" + ("情绪" if emotion else "") + "写两条弹幕"),
+        HANDLERS,
+        progress,
+    )
+    prompt = llm.generate.await_args.args[0][0]["content"]
+    refs = json.loads(prompt.split("最小合法方案 ")[1])["dependencies"]["d"]
+    assert [ref["field"] for ref in refs] == ["window", "topics"] + (
+        ["sentiment"] if emotion else []
+    )
+    assert result.status == "ok"
+    assert all(call.args[0] != "replan" for call in progress.await_args_list)
 
 
 async def test_parallel_and_repair():
