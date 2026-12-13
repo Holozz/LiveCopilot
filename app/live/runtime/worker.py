@@ -1,4 +1,4 @@
-"""Opt-in worker for explicitly assigned StreamHub sessions."""
+"""Opt-in worker for assigned StreamHub rooms and sessions."""
 
 import asyncio
 import logging
@@ -15,7 +15,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.config.settings import LiveWorkerSession, Settings
+from app.config.settings import LiveWorkerRoom, LiveWorkerSession, Settings
 from app.core.time import utcnow
 from app.live.analysis import WindowConsumer
 from app.live.contracts import AccessScope, Target
@@ -45,10 +45,13 @@ class LiveWorker:
         self.hub = hub
         self.index = index
         self.assignments = settings.live_worker_sessions
-        if not self.assignments or len(
+        self.rooms = settings.live_worker_rooms
+        if not (self.assignments or self.rooms) or len(
             {(s.room_id, s.live_session_id) for s in self.assignments}
         ) != len(self.assignments):
             raise ValueError("expected unique worker session assignments")
+        if len({room.room_id for room in self.rooms}) != len(self.rooms):
+            raise ValueError("expected unique worker room assignments")
         token = settings.streamhub_copilot_sync_token
         self.replay = None
         if token.get_secret_value().strip():
@@ -98,30 +101,40 @@ class LiveWorker:
                 locked = await conn.scalar(text("SELECT pg_try_advisory_xact_lock(1279874627, 14)"))
                 yield bool(locked)
 
-    async def _scope(self, assignment: LiveWorkerSession) -> tuple[AccessScope, Target]:
+    async def _scope(
+        self, assignment: LiveWorkerSession | LiveWorkerRoom
+    ) -> tuple[AccessScope, Target] | None:
         now = utcnow()
+        session_id = (
+            assignment.live_session_id if isinstance(assignment, LiveWorkerSession) else None
+        )
         scope = await self.hub.fetch_scope(
             {
                 "principal_id": assignment.principal_id,
                 "room_id": assignment.room_id,
-                "live_session_ids": [assignment.live_session_id],
+                "live_session_ids": [session_id] if session_id else [],
                 "source_types": ["danmaku"],
                 "as_of": now.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
             }
         )
         if scope.principal_id != assignment.principal_id or scope.expires_at_utc <= utcnow():
             raise PermissionError("invalid worker authorization")
-        for grant in scope.ranges:
-            if (grant.room_id, grant.live_session_id, grant.source_type, grant.from_ms) == (
+        for grant in sorted(
+            scope.ranges,
+            key=lambda target: (target.started_at_utc, int(target.live_session_id)),
+            reverse=True,
+        ):
+            if (grant.room_id, grant.source_type, grant.from_ms) == (
                 assignment.room_id,
-                assignment.live_session_id,
                 "danmaku",
                 0,
-            ):
+            ) and (session_id is None or session_id == grant.live_session_id):
                 end = min(grant.to_ms, (now - grant.started_at_utc) // _MS)
                 if end > 0:
                     return scope, grant.model_copy(update={"to_ms": end})
-        raise PermissionError("no full danmaku grant for assigned session")
+        if session_id is not None:
+            raise PermissionError("no full danmaku grant for assigned session")
+        return None
 
     async def _analysis(self, scope: AccessScope, target: Target) -> None:
         progress = await self.store.progress("analysis", target)
@@ -174,14 +187,22 @@ class LiveWorker:
             logger.warning("live_worker_stage_failed name=%s error=%s", name, type(exc).__name__)
             return None
 
-    async def _consume(self, assignment: LiveWorkerSession) -> None:
+    async def _consume(
+        self, assignment: LiveWorkerSession | LiveWorkerRoom, visited: set[tuple[str, str]]
+    ) -> None:
         try:
             async with asyncio.timeout(_DEADLINE):
-                scope, target = await self._scope(assignment)
+                resolved = await self._scope(assignment)
         except Exception as exc:
             logger.warning("live_worker_scope_unavailable error=%s", type(exc).__name__)
             return
+        if resolved is None:
+            return
+        scope, target = resolved
         key = (target.room_id, target.live_session_id)
+        if key in visited:
+            return
+        visited.add(key)
         replay = self.replay
         closed = target.ended_at_utc is not None
         closing = self._closing.get(key)
@@ -237,8 +258,9 @@ class LiveWorker:
     async def run_once(self) -> None:
         async with self._lock() as acquired:
             if acquired:
-                for assignment in self.assignments:
-                    await self._consume(assignment)
+                visited: set[tuple[str, str]] = set()
+                for assignment in (*self.assignments, *self.rooms):
+                    await self._consume(assignment, visited)
 
     async def run(self) -> None:
         try:

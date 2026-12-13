@@ -37,7 +37,7 @@ HTTP / SSE
   → 回答 + citations + strategy + trace_id + latency
 ```
 
-代码入口：[`app/agents/graph.py`](../app/agents/graph.py) → [`app/services/chat_service.py`](../app/services/chat_service.py) → [`app/retrieval/adaptive.py`](../app/retrieval/adaptive.py)。
+代码入口：[`app/agents/graph.py`](../../app/agents/graph.py) → [`app/services/chat_service.py`](../../app/services/chat_service.py) → [`app/retrieval/adaptive.py`](../../app/retrieval/adaptive.py)。
 
 ---
 
@@ -109,9 +109,9 @@ HTTP / SSE
 
 | 代价 | 本项目怎么处理 |
 |---|---|
-| 状态契约要自己定 | `AgentState(TypedDict, total=False)`，26 个字段，[`app/agents/state.py`](../app/agents/state.py) |
+| 状态契约要自己定 | `AgentState(TypedDict, total=False)`，26 个字段，[`app/agents/state.py`](../../app/agents/state.py) |
 | 容易无限循环 | `max_agent_steps=8`、`max_tool_calls=6` 双上限 |
-| 没有内置重试语义 | 自己写 full-jitter 退避，[`app/core/retry.py`](../app/core/retry.py) |
+| 没有内置重试语义 | 自己写 full-jitter 退避，[`app/core/retry.py`](../../app/core/retry.py) |
 | 持久化/断点要自己接 | 当前没做 checkpointer，会话靠数据库存消息 |
 
 ```python
@@ -420,10 +420,10 @@ return f"{stem}_{digest}"
 
 | 层 | 解决什么 | 具体例子 | 代码 |
 |---|---|---|---|
-| BM25（jieba 分词） | 精确词、政策数字、订单号、SKU | 「满 59 包邮」「ORD10003」 | [`bm25.py`](../app/retrieval/bm25.py) |
-| 稠密向量（bge-small-zh-v1.5，512 维） | 近义、换说法 | 「不想要了」≈「七天无理由」 | [`vector.py`](../app/retrieval/vector.py) |
-| RRF（k=60） | 融合两路**不同量纲**的排名 | BM25 分数无界，cosine 0-1，不能直接相加 | [`fusion.py`](../app/retrieval/fusion.py) |
-| Cross-Encoder（bge-reranker-base） | 多条件联合判断 | 「定制 + 过了七天 + 有质量问题」 | [`providers/reranker.py`](../app/providers/reranker.py) |
+| BM25（jieba 分词） | 精确词、政策数字、订单号、SKU | 「满 59 包邮」「ORD10003」 | [`bm25.py`](../../app/retrieval/bm25.py) |
+| 稠密向量（bge-small-zh-v1.5，512 维） | 近义、换说法 | 「不想要了」≈「七天无理由」 | [`vector.py`](../../app/retrieval/vector.py) |
+| RRF（k=60） | 融合两路**不同量纲**的排名 | BM25 分数无界，cosine 0-1，不能直接相加 | [`fusion.py`](../../app/retrieval/fusion.py) |
+| Cross-Encoder（bge-reranker-base） | 多条件联合判断 | 「定制 + 过了七天 + 有质量问题」 | [`providers/reranker.py`](../../app/providers/reranker.py) |
 
 RRF 只用排名不用分数：
 
@@ -516,7 +516,7 @@ LLM 打分：证据是否相关、是否足以回答、缺哪个方面。失败�
 - 金标是文档 stem（如 `return_policy`），同一篇的多个切片只算一次。
 - 65 条覆盖 38 个文档 stem，5 条 query 标了两篇相关文档。
 - 稠密路是 `bge-small-zh-v1.5`，**不是 bge-m3**；同日更早一轮用 hash 向量时，仅向量 Hit@1 只有 3.1%。
-- 数字来自 `python -m eval.runner --task retrieval`，报告 JSON 不入库，口径写在 [`eval/MEASURED.md`](../eval/MEASURED.md)。
+- 数字来自 `python -m eval.runner --task retrieval`，报告 JSON 不入库，口径写在 [`eval/MEASURED.md`](../../eval/MEASURED.md)。
 
 **追问：为什么 P@1 和 R@3 一起报？**
 
@@ -1080,15 +1080,15 @@ README 的简历段落写的是：`Precision 58%→85%，Recall 63%→91%，Fait
 
 | 想核对的 | 打开 |
 |---|---|
-| 图与路由 | [`app/agents/graph.py`](../app/agents/graph.py) · [`app/retrieval/adaptive.py`](../app/retrieval/adaptive.py) |
-| 状态契约 | [`app/agents/state.py`](../app/agents/state.py) |
-| 意图与覆盖 | [`app/agents/nodes/intent.py`](../app/agents/nodes/intent.py) · [`intent_overlay.py`](../app/agents/nodes/intent_overlay.py) |
-| 检索与融合 | [`app/retrieval/hybrid.py`](../app/retrieval/hybrid.py) · [`fusion.py`](../app/retrieval/fusion.py) · [`self_rag.py`](../app/retrieval/self_rag.py) |
-| 切块与入库 | [`app/retrieval/chunking.py`](../app/retrieval/chunking.py) · [`ingest.py`](../app/retrieval/ingest.py) |
-| 工具与权限 | [`app/tools/`](../app/tools/) · [`app/mcp/adapter.py`](../app/mcp/adapter.py) |
-| 压缩与预算 | [`app/memory/`](../app/memory/) |
-| 重试与指标 | [`app/core/retry.py`](../app/core/retry.py) · [`app/observability/metrics.py`](../app/observability/metrics.py) |
-| 评测口径 | [`eval/MEASURED.md`](../eval/MEASURED.md) · [`docs/14-evaluation-report.md`](14-evaluation-report.md) |
+| 图与路由 | [`app/agents/graph.py`](../../app/agents/graph.py) · [`app/retrieval/adaptive.py`](../../app/retrieval/adaptive.py) |
+| 状态契约 | [`app/agents/state.py`](../../app/agents/state.py) |
+| 意图与覆盖 | [`app/agents/nodes/intent.py`](../../app/agents/nodes/intent.py) · [`intent_overlay.py`](../../app/agents/nodes/intent_overlay.py) |
+| 检索与融合 | [`app/retrieval/hybrid.py`](../../app/retrieval/hybrid.py) · [`fusion.py`](../../app/retrieval/fusion.py) · [`self_rag.py`](../../app/retrieval/self_rag.py) |
+| 切块与入库 | [`app/retrieval/chunking.py`](../../app/retrieval/chunking.py) · [`ingest.py`](../../app/retrieval/ingest.py) |
+| 工具与权限 | [`app/tools/`](../../app/tools/) · [`app/mcp/adapter.py`](../../app/mcp/adapter.py) |
+| 压缩与预算 | [`app/memory/`](../../app/memory/) |
+| 重试与指标 | [`app/core/retry.py`](../../app/core/retry.py) · [`app/observability/metrics.py`](../../app/observability/metrics.py) |
+| 评测口径 | [`eval/MEASURED.md`](../../eval/MEASURED.md) · [`docs/14-evaluation-report.md`](14-evaluation-report.md) |
 | 明确缺口 | [`docs/12-limitations.md`](12-limitations.md) |
 
 ---

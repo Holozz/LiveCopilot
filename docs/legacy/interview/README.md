@@ -12,7 +12,7 @@
 | [Chapter 2 · 知识如何成为可核验的答案](chapter2.md) | 政策文档怎样变成有依据的回答？ | ingest、切块、混合检索、精排、多跳与忠实度 |
 | [Chapter 3 · 当系统开始行动](chapter3.md) | 取消订单时如何避免越权和重复执行？ | Tool、Skill、MCP、HITL、幂等、降级、记忆与评测 |
 
-[17 个 zero2Agent 考察维度与章节对应表](../16-interview-bagu-map.md) 可以用来按岗位查漏。历史指标请核对 [实测记录](../../eval/MEASURED.md) 与 [测评报告](../14-evaluation-report.md)；三章中的指标都不是实时线上成绩。
+[17 个 zero2Agent 考察维度与章节对应表](../16-interview-bagu-map.md) 可以用来按岗位查漏。历史指标请核对 [实测记录](../../../eval/MEASURED.md) 与 [测评报告](../14-evaluation-report.md)；三章中的指标都不是实时线上成绩。
 
 ## 逐题追问资料
 

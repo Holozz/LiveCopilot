@@ -17,14 +17,14 @@
 11. [与简历数字对照](#11-与简历数字对照)
 12. [未测项与下一步](#12-未测项与下一步)
 
-对应：[`eval/runner.py`](../eval/runner.py)、[`eval/metrics.py`](../eval/metrics.py)、[`eval/MEASURED.md`](../eval/MEASURED.md)。  
+对应：[`eval/runner.py`](../../eval/runner.py)、[`eval/metrics.py`](../../eval/metrics.py)、[`eval/MEASURED.md`](../../eval/MEASURED.md)。
 命令与 CI 门槛见 [10 · 评测与回归](10-evaluation.md)。
 
 **测量日期：** 2026-08-22  
 **生成模型 / 裁判模型：** DeepSeek `deepseek-chat`（API 上的 DeepSeek-V3）  
 **稠密召回：** `BAAI/bge-small-zh-v1.5`（已加载）  
 **精排：** `BAAI/bge-reranker-base`（已加载）  
-**原始报告：** 标识 `all_20260822T121308Z.json`。`eval/reports/*.json` 已按 `.gitignore` 忽略、不随仓库分发，仓库内没有报告本体；结论以 [`MEASURED.md`](../eval/MEASURED.md) 为准。
+**原始报告：** 标识 `all_20260822T121308Z.json`。`eval/reports/*.json` 已按 `.gitignore` 忽略、不随仓库分发，仓库内没有报告本体；结论以 [`MEASURED.md`](../../eval/MEASURED.md) 为准。
 
 ---
 
@@ -74,7 +74,7 @@ python -m eval.runner --task all --llm
 ```
 
 报告写到 `eval/reports/{task}_{UTC}.json` 和 `eval/reports/latest.json`。  
-改 Prompt、切分或知识库后必须重跑对应任务，再改 [`MEASURED.md`](../eval/MEASURED.md) 与本文数字。
+改 Prompt、切分或知识库后必须重跑对应任务，再改 [`MEASURED.md`](../../eval/MEASURED.md) 与本文数字。
 
 ### 为什么
 
@@ -231,7 +231,7 @@ def high_precision_intent(query: str) -> IntentLabel | None:
 | BM25 + small + RRF | 83.1% | 94.6% | 83.1% | 95.4% | 0.89 |
 | Hybrid + Cross-Encoder | **89.2%** | **97.7%** | 89.2% | 98.5% | **0.94** |
 
-报告字段：取自该轮报告 `all_20260822T121308Z.json`（未随仓库分发），字段名与 [`eval/runner.py`](../eval/runner.py) 一致。
+报告字段：取自该轮报告 `all_20260822T121308Z.json`（未随仓库分发），字段名与 [`eval/runner.py`](../../eval/runner.py) 一致。
 
 ### 要点
 
@@ -310,7 +310,7 @@ if not rag_judge.supported:
 | e15 | cancel_order | agent | 5.7s（HITL 确认，未真取消） |
 | e16 | faq_policy | single | 4.8s |
 
-来源：该轮报告 `all_20260822T121308Z.json`（未随仓库分发）；汇总口径见 [`MEASURED.md`](../eval/MEASURED.md)。
+来源：该轮报告 `all_20260822T121308Z.json`（未随仓库分发）；汇总口径见 [`MEASURED.md`](../../eval/MEASURED.md)。
 
 ---
 

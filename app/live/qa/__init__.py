@@ -48,7 +48,9 @@ _MENTION_TIME = re.compile(r"何时|什么时候|哪一段|哪一分钟|第几�
 
 _CAUSE = re.compile(r"为什么|突然笑|原因|为何")
 _SPEAKER = re.compile(r"主播|主讲|讲师")
-_DANMAKU = re.compile(r"(?:弹幕里|弹幕中|观众|大家).{0,12}(?:何时|什么时候|提到|说)")
+_DANMAKU = re.compile(
+    r"(?:弹幕里|弹幕中|观众|大家).{0,24}(?:何时|什么时候|提到|说|怎么看|评价|反应)"
+)
 
 _MS = timedelta(milliseconds=1)
 

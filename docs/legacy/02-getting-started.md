@@ -127,7 +127,7 @@ npm ci
 npm run dev
 ```
 
-打开 `http://127.0.0.1:5173`。Vite 会将 `/api` 代理到 8002 端口；生产构建由 `npm run build` 生成，FastAPI 检测到 `frontend/dist` 后会在 `/` 提供页面。前端实现和本地会话存储限制见 [`frontend/README.md`](../frontend/README.md)。
+打开 `http://127.0.0.1:5173`。Vite 会将 `/api` 代理到 8002 端口；生产构建由 `npm run build` 生成，FastAPI 检测到 `frontend/dist` 后会在 `/` 提供页面。前端实现和本地会话存储限制见 [`frontend/README.md`](../../frontend/README.md)。
 
 下一步：[11 · 部署](11-deployment.md)、[06 · API](06-api-reference.md)。
 

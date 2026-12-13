@@ -8,7 +8,12 @@ DRAFT_EDIT = re.compile(r"改|润色|幽默一点|简短一点")
 EARLIER_DRAFT = re.compile(r"(?:之前|前面|上次).{0,12}(?:生成|写的).{0,8}弹幕")
 TOPIC_REFERENCE = re.compile(r"第([1-9一二三四五六七八九])(个看点|个话题|点)")
 AUDIENCE_REFERENCE = re.compile(
-    r"(?:观众|弹幕).*(?:对此|对这个|对这件事)|(?:对此|对这个).*(?:观众|弹幕)"
+    r"(?:观众|弹幕).*(?:对此|对这件事|对这个(?:话题|观点|问题|说法)?"
+    r"(?=怎么看|怎么说|有什么|有何|的反应|[？?]|$))"
+    r"|(?:对此|对这件事).*(?:观众|弹幕)"
+)
+_AUDIENCE_TOPIC = re.compile(
+    r"(?:观众|弹幕)[^。！？?]*?对(?P<topic>[^，,。！？?]+?)(?:怎么看|怎么说|有什么评价|有何评价|的反应)"
 )
 
 
@@ -25,6 +30,10 @@ _NAMED_TOPIC = re.compile(
 
 
 def named_topic(message: str) -> str | None:
+    if audience := _AUDIENCE_TOPIC.search(message):
+        topic = audience["topic"].strip().removeprefix("这个").strip()
+        if topic not in ("", "此", "这件事", "话题", "观点", "问题", "说法"):
+            return topic
     match = _NAMED_TOPIC.search(message)
     return (match[1] or match[2].rstrip(".")) if match else None
 
@@ -57,6 +66,6 @@ def follow_up(message: str) -> FollowUp | None:
         return FollowUp("speaker", None)
     if _ELABORATION.fullmatch(message):
         return FollowUp("qa", None)
-    if AUDIENCE_REFERENCE.search(message):
+    if AUDIENCE_REFERENCE.search(message) and not named_topic(message):
         return FollowUp("audience", None)
     return None

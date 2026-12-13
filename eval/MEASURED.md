@@ -1,6 +1,6 @@
 # 实测数字（2026-08-22）
 
-完整测评报告（数据集、消融、口径）：[`docs/14-evaluation-report.md`](../docs/14-evaluation-report.md)。
+完整测评报告（数据集、消融、口径）：[`docs/legacy/14-evaluation-report.md`](../docs/legacy/14-evaluation-report.md)。
 
 命令：`HF_HUB_OFFLINE=1 python -m eval.runner --task all --llm`  
 模型：DeepSeek `deepseek-chat`（API 上的 DeepSeek-V3）  

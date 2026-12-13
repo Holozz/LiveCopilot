@@ -7,10 +7,16 @@ from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.live.contracts import Id, Session
+from app.live.contracts.core import Contract
 
 
 class LiveWorkerSession(Session):
     principal_id: Id
+
+
+class LiveWorkerRoom(Contract):
+    principal_id: Id
+    room_id: Id
 
 
 class Settings(BaseSettings):
@@ -40,6 +46,7 @@ class Settings(BaseSettings):
     live_qdrant_url: str = ""
     live_worker_enabled: bool = False
     live_worker_sessions: tuple[LiveWorkerSession, ...] = Field(default=(), max_length=32)
+    live_worker_rooms: tuple[LiveWorkerRoom, ...] = Field(default=(), max_length=32)
     live_poll_seconds: float = Field(default=3.0, ge=1, le=60)
     streamhub_auth_url: str = ""
     streamhub_live_url: str = ""

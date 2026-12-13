@@ -2,7 +2,7 @@
 
 > 对应简历句：**基于 LangGraph 搭建核心状态机，规划器与执行器，统一接入核心工具，实现流式输出与指数退避 + 抖动重试；解析意图识别，采用 Prompt-template + DeepSeek v3 构建意图路由节点并通过 LLM 自主决策分解子任务并调用工具，自建 100 条测试 query 测试意图识别准确率达到 97%。**
 >
-> 用法：每个问题先给 **30 秒开口**，再给对照仓库的详细答案。数字只引用 `[eval/MEASURED.md](../../eval/MEASURED.md)`（2026-08-22）。行为只写代码里真实存在的；没做的会标明。
+> 用法：每个问题先给 **30 秒开口**，再给对照仓库的详细答案。数字只引用 `[eval/MEASURED.md](../../../eval/MEASURED.md)`（2026-08-22）。行为只写代码里真实存在的；没做的会标明。
 >
 > 正文先读 [Chapter 1 · 执行图](chapter1.md)。配套：[03 架构](../03-architecture.md) · [05 智能体](../05-agents-and-tools.md) · [08 可靠性](../08-reliability.md) · [10 评测](../10-evaluation.md) · [面试维度索引](../16-interview-bagu-map.md)。
 
