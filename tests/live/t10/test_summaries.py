@@ -105,3 +105,55 @@ async def test_pagination_limit_marks_unread_tail(store, monkeypatch):
     )
     assert summary.coverage.missing[0].start_ms == 30
     assert summary.coverage.missing[0].end_ms == DANMAKU.to_ms
+
+
+@pytest.mark.parametrize("overlap,burst", [(False, False), (True, False), (False, True)])
+async def test_confirmed_lexical_change_splits_without_cutting_raw_event(store, overlap, burst):
+    shift = 0 if burst else 35_000
+    records = (
+        event("1", 100, 200, "Redis 缓存容量"),
+        event("2", 300, shift + 550 if overlap else 400, "Redis 缓存命中"),
+        event("3", shift + 500, shift + 600, "MySQL 索引回表"),
+        event("4", shift + 700, shift + 800, "MySQL 索引排序"),
+    )
+    await store.append_page(DANMAKU, records, "4", complete=True)
+    items = await SummaryBuilder(store).refresh(SCOPE, DANMAKU)
+    by_id = {item.summary_id: item for item in items}
+    topics = [by_id[key] for key in items[-1].child_ids]
+
+    if overlap or burst:
+        assert len(topics) == 1
+        assert "时间段" in topics[0].text
+        return
+
+    first, second = topics
+    assert first.target.to_ms == second.target.from_ms == 35_500
+    for topic, expected in zip(topics, (["1", "2"], ["3", "4"]), strict=True):
+        assert "按词项切分" in topic.text
+        assert not topic.coverage.missing
+        assert [ref.event_id for ref in topic.evidence_refs] == expected
+        assert [
+            ref.event_id for key in topic.child_ids for ref in by_id[key].evidence_refs
+        ] == expected
+
+
+async def test_existing_tree_keeps_legacy_rule_until_content_changes(store, monkeypatch):
+    records = (
+        event("1", 100, 200, "Redis 缓存容量"),
+        event("2", 300, 400, "Redis 缓存命中"),
+        event("3", 35_500, 35_600, "MySQL 索引回表"),
+        event("4", 35_700, 35_800, "MySQL 索引排序"),
+    )
+    await store.append_page(DANMAKU, records, "4", complete=True)
+    builder = SummaryBuilder(store)
+    with monkeypatch.context() as legacy:
+        legacy.setattr("app.live.summaries._RULE", "time-segment-extracts-v1")
+        before = (await builder.refresh(SCOPE, DANMAKU))[-1]
+    assert len(before.child_ids) == 1
+    assert (await builder.refresh(SCOPE, DANMAKU))[-1] == before
+
+    await store.append(event("4", 35_700, 35_800, "MySQL 索引覆盖", revision=2))
+    rebuilt = await builder.refresh(SCOPE, DANMAKU)
+    assert len(rebuilt[-1].child_ids) == 2
+    snapshots = await store.snapshots(SCOPE, DANMAKU, await store.version(DANMAKU))
+    assert {s.computation_version for s in snapshots} == {"lexical-topic-extracts-v2"}
