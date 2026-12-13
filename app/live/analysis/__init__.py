@@ -212,11 +212,56 @@ class WindowConsumer:
 
 
 class AnalysisHandler:
-    """Read only exact published windows. Optional tools see just the authorized analysis."""
+    """Prefer a published window, with an optional bounded read for live requests."""
 
-    def __init__(self, store: EventStore, *, special: Mapping[str, SpecialFn] | None = None):
+    def __init__(
+        self,
+        store: EventStore,
+        *,
+        special: Mapping[str, SpecialFn] | None = None,
+        read_live: bool = False,
+    ):
         self.store = store
         self.special = dict(special or {})
+        self.read_live = read_live
+
+    async def _observe(
+        self, scope: AccessScope, target: Target, version: ScopeVersion, budget: Budget
+    ) -> tuple[Window | None, WarningCode | None]:
+        ticket = await budget.reserve("tool")
+        if ticket is None:
+            return None, "budget_exhausted"
+        try:
+            async with asyncio.timeout(budget.remaining_seconds()):
+                page = await self.store.range(scope, target, None, 1000)
+        except TimeoutError:
+            return None, "timeout"
+        finally:
+            await budget.settle(ticket)
+        if page.version.change_seq != version.change_seq:
+            return None, "stale_evidence"
+        if page.next_cursor:
+            return None, "partial_coverage"
+        items = tuple(
+            e for e in page.items if target.from_ms <= e.start_ms and e.end_ms <= target.to_ms
+        )
+        observed = statistics(target, items)
+        return Window(
+            target=target,
+            granularity="event",
+            input_version=version.change_seq,
+            processed_through=version.change_seq,
+            coverage=page.coverage,
+            evidence_refs=tuple(_ref(e) for e in items[:3]),
+            computation_version="danmaku-v1",
+            analysis=Analysis(
+                window=target,
+                message_count=observed.count,
+                topics=observed.keywords,
+                processed_through=version.change_seq,
+                coverage=page.coverage,
+            ),
+        ), None
 
     async def __call__(
         self, task: TaskSpec, context: LiveContext, inputs: tuple[TaskInput, ...], budget: Budget
@@ -260,7 +305,11 @@ class AnalysisHandler:
                 None,
             )
             if match is None:
-                return base
+                if not self.read_live:
+                    return base
+                match, warning = await self._observe(context.scope, t, version, budget)
+                if match is None:
+                    return base.model_copy(update={"warnings": (warning,)}) if warning else base
             sample = await self.store.verify(context.scope, match.evidence_refs)
         except PermissionError:
             return base.model_copy(update={"error_code": "forbidden"})

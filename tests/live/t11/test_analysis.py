@@ -180,3 +180,18 @@ async def test_race_during_processing(store):
     assert await store.progress("analysis", T) == 0
     assert c.last_stats is None
     assert (await read(store, c)).status == "unavailable"
+
+
+async def test_live_request_between_window_ticks(store):
+    target = T.model_copy(update={"from_ms": 329001, "to_ms": 599001, "ended_at_utc": None})
+    await store.append_page(T, (msg("recent", 400000), msg("outside", 329000)), "0")
+    context = CONTEXT.model_copy(update={"targets": (target,)})
+    task = TaskSpec(task_id="sample", capability="analysis", goal="统计弹幕", targets=(target,))
+    budget = SharedBudget(BudgetLimits())
+    result = await AnalysisHandler(store, read_live=True)(task, context, (), budget)
+    assert result.status == "partial"
+    assert result.warnings == ("partial_coverage",)
+    assert result.typed_output.message_count == 1
+    assert [r.event_id for r in result.evidence_refs] == ["recent"]
+    assert not await store.snapshots(SCOPE, target, await store.version(target))
+    assert budget.usage().tool_calls == 1
