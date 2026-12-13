@@ -142,6 +142,63 @@ async def test_worker_lock_has_one_holder(tmp_path):
         await engine.dispose()
 
 
+async def test_worker_can_publish_closed_summary_without_model(tmp_path):
+    engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path / 'summary.db'}")
+    try:
+        async with engine.begin() as conn:
+            await conn.run_sync(metadata.create_all)
+        store = SqlEventStore(engine)
+        now = utcnow().replace(microsecond=0)
+        target = DANMAKU.model_copy(
+            update={
+                "started_at_utc": now - timedelta(minutes=11),
+                "ended_at_utc": now - timedelta(minutes=1),
+            }
+        )
+        scope = AccessScope(
+            principal_id="7",
+            authz_version="test",
+            expires_at_utc=now + timedelta(minutes=1),
+            ranges=(target,),
+        )
+        state = Settings(
+            live_summaries_enabled=True,
+            streamhub_copilot_sync_token="",
+            live_worker_sessions=(
+                LiveWorkerSession(
+                    principal_id="7",
+                    room_id=target.room_id,
+                    live_session_id=target.live_session_id,
+                ),
+            ),
+        )
+        await store.append(
+            LiveEvent(
+                room_id=target.room_id,
+                live_session_id=target.live_session_id,
+                source_type="danmaku",
+                event_id="1",
+                revision=1,
+                start_ms=1,
+                end_ms=2,
+                received_at_utc=now,
+                text="之前的弹幕",
+                op="upsert",
+            )
+        )
+        async with httpx.AsyncClient() as http:
+            hub = StreamHub(state, http)
+            hub.fetch_scope = AsyncMock(return_value=scope)
+            worker = LiveWorker(state, store, hub, http, None)
+            await worker.run_once()
+        items = await store.snapshots(scope, target, await store.version(target))
+        parent = next(record for record in items if record.granularity == "session")
+        assert "之前的弹幕" in parent.text and parent.coverage.missing
+        assert parent.child_ids
+    finally:
+        await engine.dispose()
+
+
 async def test_worker_will_not_index_ungranted_same_session_source(tmp_path):
     engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path / 'live.db'}")
     try:

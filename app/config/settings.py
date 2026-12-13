@@ -32,6 +32,7 @@ class Settings(BaseSettings):
     live_enabled: bool = False
     live_qa_enabled: bool = False
     live_analysis_enabled: bool = False
+    live_summaries_enabled: bool = False
     live_drafts_enabled: bool = False
     live_index_version: str = ""
     live_qdrant_url: str = ""
