@@ -20,4 +20,4 @@
 2. 设置 `LIVE_ENABLED` 和实际要启用的 `LIVE_QA_ENABLED`、`LIVE_ANALYSIS_ENABLED`、`LIVE_DRAFTS_ENABLED`。配置 StreamHub 的可信内部身份与范围服务。候选需要配置 LLM。无 LLM 的问答使用带时间引用的摘录。[配置样例](../../.env.example)
 3. 如需真实历史索引，指定 `LIVE_QDRANT_URL`、`LIVE_INDEX_VERSION` 及与已有直播集合一致的 embedding。启动仅核验集合。换代需重建并验证可比性。
 4. 如需后台拉取，显式开启 `LIVE_WORKER_ENABLED`，配置 `LIVE_WORKER_SESSIONS` 和独立同步凭据。已关播场次按 60 秒节流复核，同一进程在超时后从上次成功提交的页继续。S01 当前声明覆盖为 partial，完成一轮后从头复核迟到消息。进程重启会重扫，已有事件按逻辑键和版本去重。单页仍须在阶段时限内提交。
-5. 联调优先验证真实 StreamHub 鉴权、Java 编译及两条网关路径，再测 PostgreSQL 迁移与互斥、Qdrant BM25/RRF、BGE 及线上问答和候选质量。尚无生产放行记录。真实转写接入依赖上游协议。语义聚类、情感和跨轮记忆的选型仍待定。
+5. 后续真实数据库、网关和混合检索结果见[服务验证记录](service-checklist.md)。完整登录、真实转写、模型效果和生产放行仍待验证。
