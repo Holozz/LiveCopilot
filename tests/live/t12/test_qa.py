@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock
 import pytest
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from app.live.contracts import Answer, EvidencePage, LiveEvent, TaskSpec
+from app.live.contracts import Answer, EvidencePage, IndexResult, LiveEvent, TaskSpec
 from app.live.orchestration.budget import BudgetLimits, SharedBudget
 from app.live.qa import QuestionHandler
 from app.live.retrieval import LiveRetrieval
@@ -150,6 +150,82 @@ async def test_reason_uses_adjacent_event_without_asserting_causality(store):
     calls = [args[1] for args, kwargs in retrieval.search.await_args_list]
     assert [call.operation for call in calls] == ["range", "neighbors"]
     assert calls[0].targets[0].from_ms == 480000
+
+
+async def test_model_uses_verified_anchor_to_inspect_another_source(store):
+    await seed(store)
+    await store.append(event("4", 481000, "大家在追问成本。", target=DANMAKU))
+    retrieval = AsyncMock()
+    retrieval.search.side_effect = LiveRetrieval(store, clock=Clock().now).search
+    llm = AsyncMock()
+
+    async def response(messages, **kwargs):
+        payload = json.loads(messages[1]["content"])
+        anchor = next(key for key, row in payload["evidence"].items() if "不推荐" in row["text"])
+        return LLMResponse(json.dumps({"operation": "around", "target": 0, "anchor": anchor}))
+
+    llm.generate.side_effect = response
+    budget = SharedBudget(BudgetLimits(models=2, tools=2))
+    result = await run(
+        store, "为什么不推荐默认开启 Redis？", llm=llm, retrieval=retrieval, budget=budget
+    )
+    first, second = [call.args[1] for call in retrieval.search.await_args_list]
+    assert first.operation == "hybrid"
+    assert second.operation == "range" and len(second.targets) == 1
+    window = second.targets[0]
+    assert window.source_type == "danmaku" and window.from_ms == 460000 and window.to_ms == 500001
+    assert {(c.source_type, c.event_id) for c in result.evidence_refs} >= {
+        ("transcript", "2"),
+        ("danmaku", "4"),
+    }
+    assert budget.usage().model_calls == 1 and budget.usage().tool_calls == 2
+
+
+async def test_empty_ranked_observation_can_use_model_rewrite(store):
+    await seed(store)
+    index = AsyncMock()
+    index.search.return_value = IndexResult(items=(), channels=(), fusion="none", status="empty")
+    retrieval = AsyncMock()
+    retrieval.search.side_effect = LiveRetrieval(store, index, clock=Clock().now).search
+    llm = AsyncMock()
+    llm.generate.return_value = LLMResponse('{"operation":"keyword","target":0,"query":"Redis"}')
+    result = await run(
+        store,
+        "frobnication",
+        targets=(TRANSCRIPT,),
+        llm=llm,
+        retrieval=retrieval,
+        budget=SharedBudget(BudgetLimits(models=2, tools=2)),
+    )
+    calls = [call.args[1] for call in retrieval.search.await_args_list]
+    assert [(spec.operation, spec.query) for spec in calls] == [
+        ("hybrid", "frobnication"),
+        ("keyword", "Redis"),
+    ]
+    assert all(spec.targets == (TRANSCRIPT,) for spec in calls)
+    assert [ref.event_id for ref in result.evidence_refs] == ["2"]
+    assert llm.generate.await_count == 1
+
+
+@pytest.mark.parametrize("budget_available", [True, False])
+async def test_untrusted_plan_or_no_model_budget_keeps_authorized_fallback(store, budget_available):
+    await seed(store)
+    retrieval = AsyncMock()
+    retrieval.search.side_effect = LiveRetrieval(store, clock=Clock().now).search
+    llm = AsyncMock()
+    llm.generate.return_value = LLMResponse('{"operation":"keyword","target":1,"query":"Redis"}')
+    result = await run(
+        store,
+        "主播为什么不推荐默认开启 Redis？",
+        llm=llm,
+        retrieval=retrieval,
+        budget=SharedBudget(BudgetLimits(models=2 if budget_available else 1)),
+    )
+    calls = [call.args[1] for call in retrieval.search.await_args_list]
+    assert [spec.operation for spec in calls] == ["hybrid", "neighbors"]
+    assert all(spec.targets == (TRANSCRIPT,) for spec in calls)
+    assert {c.event_id for c in result.evidence_refs} == {"1", "2"}
+    assert llm.generate.await_count == int(budget_available)
 
 
 async def test_single_rewrite_replaces_claims_and_citations(store):
