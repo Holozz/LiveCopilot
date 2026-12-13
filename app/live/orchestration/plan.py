@@ -20,13 +20,13 @@ def template(
     text = req.message
     tasks: list[TaskSpec] = []
     analysis = any(x in text for x in ("分析", "统计", "热词", "情绪", "讨论什么"))
-    draft = bool(re.search("写|改得|生成|拟一", text))
+    draft = bool(ctx.draft_source or re.search("写|改得|生成|拟一", text))
     qa = not (analysis or draft) or any(
         x in text for x in ("总结", "主播何时", "为什么", "另外查", "是否")
     )
 
     use_analysis = analysis or "analysis" in additional
-    use_qa = qa or "qa" in additional
+    use_qa = bool(ctx.qa_subject or qa or "qa" in additional)
 
     def add(
         key: str, cap: Capability, *, session: str | None = None, refs: tuple[InputRef, ...] = ()
@@ -50,13 +50,6 @@ def template(
             )
         )
 
-    if ctx.draft_source or ctx.qa_subject:
-        if ctx.draft_source:
-            add("d", "draft")
-        else:
-            add("q", "qa")
-        return TaskPlan(tasks=tuple(tasks))
-
     if use_analysis:
         add("a", "analysis")
     if use_qa:
@@ -75,9 +68,15 @@ def template(
             if "情绪" in text or "情感" in text:
                 refs += (InputRef(task_id="a", field="sentiment"),)
         # Adding analysis to a QA-backed draft must preserve its existing QA input.
-        if use_qa and linked_draft and (not use_analysis or (qa and not analysis)):
+        if (
+            use_qa
+            and linked_draft
+            and (ctx.qa_subject or not use_analysis or (qa and not analysis))
+        ):
             refs += tuple(
-                InputRef(task_id=t.task_id, field="claims") for t in tasks if t.capability == "qa"
+                InputRef(task_id=t.task_id, field="claims", allow_partial=bool(ctx.qa_subject))
+                for t in tasks
+                if t.capability == "qa"
             )
         add("d", "draft", refs=refs)
     return TaskPlan(tasks=tuple(tasks))

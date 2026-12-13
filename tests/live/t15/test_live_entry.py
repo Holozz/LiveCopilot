@@ -84,6 +84,19 @@ async def replay_dialogue(client, runtime, store, redis, anchor):
             **{
                 **DATA["events"]["d1"],
                 "room_id": "42",
+                "event_id": "9012",
+                "start_ms": 486000,
+                "end_ms": 486001,
+                "received_at_utc": anchor,
+                "text": "MySQL 方案可以试试",
+            }
+        )
+    )
+    await store.append(
+        LiveEvent(
+            **{
+                **DATA["events"]["d1"],
+                "room_id": "42",
                 "event_id": "9000",
                 "start_ms": 200000,
                 "end_ms": 200001,
@@ -125,6 +138,22 @@ async def replay_dialogue(client, runtime, store, redis, anchor):
         ("danmaku", "9001")
     ]
 
+    explicit = await ask("观众对这个 MySQL 方案怎么看？", source_types=["danmaku"])
+    assert [ref["event_id"] for ref in explicit["citations"]] == ["9012"]
+
+    narrowed = {"conversation_id": "narrowed"}
+    opening_reply = await ask(opening, **narrowed)
+    assert "4" in {ref["event_id"] for ref in opening_reply["citations"]}
+    why = await ask(follow_ups[0], source_types=["transcript"], **narrowed)
+    assert why["citations"][0]["event_id"] == "4"
+
+    compound = {"conversation_id": "compound", "source_types": ["transcript"]}
+    await ask("总结主播发言", time_hint="第 7 分钟到第 9 分钟", **compound)
+    both = await ask("刚才提到的第二个看点是什么？根据它写两条弹幕", **compound)
+    assert [item["capability"] for item in both["results"]] == ["qa", "draft"]
+    assert len(both["results"][1]["typed_output"]["candidates"]) == 2
+
+    await ask(opening, time_hint="最近三分钟", source_types=["transcript"])
     historical = await ask(
         follow_ups[2], time_hint="第 3 分钟到第 4 分钟", source_types=["danmaku"]
     )

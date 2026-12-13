@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock
 import httpx
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from app.config.settings import LiveWorkerSession, Settings
+from app.config.settings import LiveWorkerRoom, LiveWorkerSession, Settings
 from app.core.time import utcnow
 from app.live.contracts import (
     AccessScope,
@@ -122,7 +122,7 @@ async def test_worker_lock_has_one_holder(tmp_path):
             started = asyncio.Event()
             finish = asyncio.Event()
 
-            async def consume(_):
+            async def consume(*_):
                 started.set()
                 await finish.wait()
 
@@ -138,6 +138,47 @@ async def test_worker_lock_has_one_holder(tmp_path):
                     finish.set()
             await right.run_once()
             right._consume.assert_awaited_once()
+    finally:
+        await engine.dispose()
+
+
+async def test_room_worker_switches_to_new_session(tmp_path):
+    engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path / 'room.db'}")
+    now = utcnow().replace(microsecond=0)
+    first = DANMAKU.model_copy(
+        update={"started_at_utc": now - timedelta(hours=2), "ended_at_utc": None}
+    )
+    current = first.model_copy(
+        update={"live_session_id": "502", "started_at_utc": now - timedelta(minutes=15)}
+    )
+    scope = AccessScope(
+        principal_id="7",
+        authz_version="test",
+        expires_at_utc=now + timedelta(minutes=1),
+        ranges=(first,),
+    )
+    settings = Settings(
+        live_analysis_enabled=True,
+        live_worker_rooms=(LiveWorkerRoom(principal_id="7", room_id=first.room_id),),
+        streamhub_copilot_sync_token="",
+    )
+    try:
+        async with httpx.AsyncClient() as http:
+            hub = StreamHub(settings, http)
+            hub.fetch_scope = AsyncMock(
+                side_effect=[scope, scope.model_copy(update={"ranges": (first, current)})]
+            )
+            worker = LiveWorker(settings, SqlEventStore(engine), hub, http, None)
+            worker._analysis = AsyncMock()
+            await worker.run_once()
+            await worker.run_once()
+            assert [call.args[1].live_session_id for call in worker._analysis.await_args_list] == [
+                first.live_session_id,
+                current.live_session_id,
+            ]
+            assert all(
+                call.args[0]["live_session_ids"] == [] for call in hub.fetch_scope.await_args_list
+            )
     finally:
         await engine.dispose()
 

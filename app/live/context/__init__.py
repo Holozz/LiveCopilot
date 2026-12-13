@@ -76,14 +76,13 @@ class LiveContextProvider:
         sources = request.source_types
         reference = follow_up(request.message)
         conversational = request.conversation_id is not None and reference is not None
-        audience = conversational and reference is not None and reference.kind == "audience"
         try:
             scope = await self.fetch_scope(
                 dict(
                     principal_id=principal_id,
                     room_id=request.room_id,
                     live_session_ids=list(ids),
-                    source_types=[] if audience else list(sources),
+                    source_types=[] if conversational else list(sources),
                     as_of=_stamp(as_of),
                 )
             )
@@ -171,7 +170,7 @@ class LiveContextProvider:
             for _, sid in sessions
         ):
             return denied
-        if audience and not direct:
+        if conversational and not direct:
             # Source selection governs retrieval. The prior turn may need verification in another source.
             allowed = []
             for g in scope.ranges:
