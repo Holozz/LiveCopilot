@@ -3,10 +3,12 @@
 import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from unittest.mock import AsyncMock, MagicMock
 
 import httpx
 import pytest
 from pydantic import SecretStr
+from redis.exceptions import ConnectionError as RedisConnectionError
 from sse_starlette.sse import AppStatus
 
 from alembic import command
@@ -35,6 +37,131 @@ class DraftModel:
         return LLMResponse('{"candidates":["缓存命中啦，数据库总算能喘口气了。"]}')
 
 
+class MemoryDraftModel(DraftModel):
+    async def generate(self, messages, **kwargs):
+        payload = json.loads(messages[-1]["content"])
+        if payload.get("question") == "刚才提到的第二个看点是什么？":
+            ref, row = next(reversed(payload["evidence"].items()))
+            assert row["text"] == "附近的另一句转写。"
+            return LLMResponse(
+                json.dumps({"claims": [{"text": row["text"], "evidence_ids": [ref]}]})
+            )
+        if "source" not in payload:
+            return LLMResponse('{"supported":true}' if "claims" in payload else "{}")
+        if payload["source"]:
+            assert payload["source"] == "Redis 缓存来上班了。"
+            return LLMResponse('{"candidates":["Redis 缓存今天连工牌都跑飞了。"]}')
+        return LLMResponse('{"candidates":["Redis 缓存已经就位。","Redis 缓存来上班了。"]}')
+
+
+def memory_redis():
+    rows = {}
+    pending = MagicMock()
+    pending.__aenter__.return_value = pending
+
+    def append(key, value):
+        rows.setdefault(key, []).append(value)
+
+    def trim(key, start, stop):
+        assert (start, stop) == (-5, -1)
+        rows[key] = rows[key][start:]
+
+    pending.rpush.side_effect = append
+    pending.ltrim.side_effect = trim
+    pending.execute = AsyncMock()
+    client = MagicMock()
+    client.lrange = AsyncMock(side_effect=lambda key, start, stop: rows.get(key, [])[start:])
+    client.pipeline.return_value = pending
+    return client
+
+
+async def replay_dialogue(client, runtime, store, redis, anchor):
+    for name in ("late", "d1"):
+        item = DATA["events"][name]
+        await store.append(LiveEvent(**{**item, "room_id": "42", "received_at_utc": anchor}))
+    await store.append(
+        LiveEvent(
+            **{
+                **DATA["events"]["d1"],
+                "room_id": "42",
+                "event_id": "9000",
+                "start_ms": 200000,
+                "end_ms": 200001,
+                "received_at_utc": anchor,
+            }
+        )
+    )
+    chat = {"conversation_id": "dialogue-1", "room_id": "42"}
+
+    async def ask(message, **fields):
+        response = await client.post(CHAT, json={**chat, "message": message, **fields})
+        response.raise_for_status()
+        return response.json()
+
+    opening = "主播何时提到 Redis"
+    follow_ups = ["他刚才为什么这么说？", "再展开讲讲。", "那观众对此有什么评价？"]
+    reads = redis.lrange.await_count
+    first = await ask(opening, time_hint="最近三分钟", source_types=["transcript"])
+    assert [ref["event_id"] for ref in first["citations"]] == ["4"]
+    assert redis.lrange.await_count == reads
+
+    memory = runtime.service.memory
+    try:
+        runtime.service.memory = None
+        for message in follow_ups:
+            response = await ask(message)
+            assert response["status"] == "clarify" and not response["citations"]
+    finally:
+        runtime.service.memory = memory
+
+    why = await ask(follow_ups[0], source_types=["transcript"])
+    assert [ref["event_id"] for ref in why["citations"]][:1] == ["4"]
+    assert {ref["event_id"] for ref in why["citations"]} == {"4", "5"}
+    assert "尚不足以确认原因" in why["answer"]
+    more = await ask(follow_ups[1], source_types=["transcript"])
+    assert [ref["event_id"] for ref in more["citations"]][:1] == ["4"]
+    response = await ask(follow_ups[2], source_types=["danmaku"])
+    assert [(ref["source_type"], ref["event_id"]) for ref in response["citations"]] == [
+        ("danmaku", "9001")
+    ]
+
+    historical = await ask(
+        follow_ups[2], time_hint="第 3 分钟到第 4 分钟", source_types=["danmaku"]
+    )
+    assert [ref["event_id"] for ref in historical["citations"]] == ["9000"]
+    bad_range = await ask(follow_ups[2], time_hint="第 4 分钟到第 3 分钟")
+    assert bad_range["status"] == "clarify" and bad_range["missing_fields"] == ["time_hint"]
+
+    independent = {
+        "conversation_id": "dialogue-2",
+        "source_types": ["transcript"],
+    }
+    point = await ask(opening, time_hint="第 480 秒", **independent)
+    assert [ref["event_id"] for ref in point["citations"]] == ["4"]
+    summary = await ask("总结主播发言", time_hint="第 7 分钟到第 9 分钟", **independent)
+    assert {ref["event_id"] for ref in summary["citations"]} == {"4", "5"}
+    ambiguous = await ask(follow_ups[0], **independent)
+    assert ambiguous["status"] == "clarify" and not ambiguous["citations"]
+
+    analysis_chat = {"conversation_id": "dialogue-3", "source_types": ["danmaku"]}
+    topics = await ask("分析最近三分钟弹幕话题", **analysis_chat)
+    assert topics["results"][0]["typed_output"]["topics"]
+    await store.append(
+        LiveEvent(
+            **{
+                **DATA["events"]["d1"],
+                "room_id": "42",
+                "event_id": "9100",
+                "start_ms": 595000,
+                "end_ms": 595001,
+                "received_at_utc": anchor,
+            }
+        )
+    )
+    recent = await ask("现在大家还在讨论刚才提到的第一个话题吗？", **analysis_chat)
+    assert "9100" in {ref["event_id"] for ref in recent["citations"]}
+
+
 def migrate(url):
     config = Config("alembic.ini")
     config.attributes["migration_url"] = url
@@ -53,10 +180,16 @@ async def do_replay(monkeypatch, database_url, case):
     now = datetime.now(UTC)
     anchor = now.replace(microsecond=now.microsecond // 1000 * 1000)
     monkeypatch.setattr("app.live.runtime.service.utcnow", lambda: anchor)
-    modeled = case in ("draft", "compose")
+    with_memory = case in ("memory", "dialogue")
+    modeled = case in ("draft", "compose") or with_memory
+    redis = memory_redis() if with_memory else None
+    if redis is not None:
+        monkeypatch.setattr("app.services.container.connect_redis", AsyncMock(return_value=redis))
+        redis.aclose = AsyncMock()
     if modeled:
         monkeypatch.setattr(
-            "app.services.container.DeepSeekProvider", lambda settings: DraftModel()
+            "app.services.container.DeepSeekProvider",
+            lambda settings: MemoryDraftModel() if with_memory else DraftModel(),
         )
     app = create_app(
         Settings(
@@ -106,13 +239,29 @@ async def do_replay(monkeypatch, database_url, case):
 
         async def upstream(request):
             if request.url.host == "auth":
-                assert request.headers["authorization"] == "Bearer caller"
-                return httpx.Response(200, json={"success": True, "data": {"userId": 17}})
+                auth = request.headers["authorization"]
+                assert auth == "Bearer caller" or (case == "memory" and auth == "Bearer other")
+                return httpx.Response(
+                    200,
+                    json={
+                        "success": True,
+                        "data": {"userId": 17 if auth == "Bearer caller" else 18},
+                    },
+                )
             assert request.url.path == "/internal/copilot/v1/scope"
             assert request.headers["authorization"] == "Bearer mock-scope"
             params = json.loads(request.content)
-            assert params["principal_id"] == "17"
-            result = test_scope
+            assert params["principal_id"] == "17" or case == "memory"
+            result = test_scope.model_copy(update={"principal_id": params["principal_id"]})
+            if with_memory:
+                requested = params["source_types"]
+                ranges = tuple(
+                    t
+                    for t in result.ranges
+                    if (not requested or t.source_type in requested)
+                    and (mode != "danmaku_only" or t.source_type == "danmaku")
+                )
+                result = result.model_copy(update={"ranges": ranges})
             if params["room_id"] and mode == "revoke":
                 result = test_scope.model_copy(update={"ranges": ()})
             elif params["room_id"] and mode == "withdraw":
@@ -139,6 +288,157 @@ async def do_replay(monkeypatch, database_url, case):
                 base_url="http://application",
                 headers={"Authorization": "Bearer caller"},
             ) as client:
+                if case == "dialogue":
+                    await replay_dialogue(client, runtime, store, redis, anchor)
+                    return
+                if case == "memory":
+                    assert redis is not None
+                    conversation = {"conversation_id": "chat-1", "room_id": "42"}
+                    initial = {**conversation, "message": "写两条关于 Redis 的弹幕"}
+                    reply = (await client.post(CHAT, json=initial)).json()
+                    assert reply["status"] == "ok"
+                    redis.pipeline.return_value.expire.assert_any_call(
+                        redis.pipeline.return_value.rpush.call_args.args[0], 1800
+                    )
+
+                    unrelated = {**conversation, "message": "主播何时提到 Redis"}
+                    reply = (await client.post(CHAT, json=unrelated)).json()
+                    assert reply["citations"] and reply["results"][0]["capability"] == "qa"
+                    immediate = {**conversation, "message": "把第二条改得幽默一点"}
+                    assert (await client.post(CHAT, json=immediate)).json()["status"] == "clarify"
+                    revise = {**conversation, "message": "把之前生成的第二条弹幕改得幽默一点"}
+                    cross_user = (
+                        await client.post(
+                            CHAT, json=revise, headers={"Authorization": "Bearer other"}
+                        )
+                    ).json()
+                    assert cross_user["status"] == "clarify" and not cross_user["results"]
+
+                    reply = await client.post(CHAT + "/stream", json=revise)
+                    frames = [
+                        json.loads(line[5:])
+                        for line in reply.text.splitlines()
+                        if line.startswith("data:")
+                    ]
+                    answer = next(frame["data"] for frame in frames if frame["event"] == "answer")
+                    assert answer["status"] == "ok" and "工牌" in answer["answer"]
+
+                    qa_chat = {**conversation, "conversation_id": "qa-chat"}
+                    question = {
+                        **qa_chat,
+                        "message": "总结最近五分钟",
+                        "source_types": ["transcript"],
+                    }
+                    reply = (await client.post(CHAT, json=question)).json()
+                    assert "不推荐默认开启 Redis" in reply["answer"] and reply["citations"]
+                    # Add the same statement elsewhere after the remembered answer.
+                    duplicate = LiveEvent(
+                        **{
+                            **DATA["events"]["fixed"],
+                            "room_id": "42",
+                            "event_id": "30",
+                            "start_ms": 350000,
+                            "end_ms": 351000,
+                            "received_at_utc": anchor,
+                        }
+                    )
+                    await store.append(duplicate)
+                    await store.append(
+                        LiveEvent(
+                            **{
+                                **DATA["events"]["overlap"],
+                                "room_id": "42",
+                                "revision": 2,
+                                "received_at_utc": anchor,
+                                "op": "delete",
+                                "text": None,
+                            }
+                        )
+                    )
+                    # The original event is beyond three timeline pages of 16 records.
+                    await store.append_page(
+                        test_scope.ranges[0],
+                        tuple(
+                            duplicate.model_copy(
+                                update={
+                                    "event_id": str(100 + i),
+                                    "start_ms": 470000 + i * 100,
+                                    "end_ms": 470001 + i * 100,
+                                    "text": "附近的另一句转写。",
+                                }
+                            )
+                            for i in range(49)
+                        ),
+                        "148",
+                    )
+                    follow_up = {**question, "message": "刚才提到的第二个看点是什么？"}
+                    outcome = (await client.post(CHAT, json=follow_up)).json()
+                    refs = outcome["citations"]
+                    assert refs[0]["event_id"] == "4" and refs[0]["revision"] == 2
+                    assert len(refs) <= 8 and all(c["event_id"] != "30" for c in refs)
+                    assert "不推荐默认开启 Redis" in outcome["answer"]
+
+                    first_point = {**question, "message": "刚才提到的第一个看点是什么？"}
+                    new_time = {**first_point, "message": first_point["message"] + "查第350秒。"}
+                    outcome = (await client.post(CHAT, json=new_time)).json()
+                    assert [c["event_id"] for c in outcome["citations"]] == ["30"]
+                    await store.append(
+                        duplicate.model_copy(update={"revision": 3, "op": "delete", "text": None})
+                    )
+                    assert (await client.post(CHAT, json=first_point)).json()["status"] == "clarify"
+
+                    audience_chat = {**conversation, "conversation_id": "audience-chat"}
+                    await store.append(
+                        LiveEvent(
+                            **{
+                                **DATA["events"]["d1"],
+                                "room_id": "42",
+                                "event_id": "9000",
+                                "start_ms": 200000,
+                                "end_ms": 200001,
+                                "received_at_utc": anchor - timedelta(milliseconds=1),
+                            }
+                        )
+                    )
+                    about_redis = {
+                        **audience_chat,
+                        "message": "主播何时提到 Redis",
+                        "time_hint": "最近五分钟",
+                        "source_types": ["transcript"],
+                    }
+                    first = (await client.post(CHAT, json=about_redis)).json()
+                    assert [c["event_id"] for c in first["citations"]] == ["4"]
+                    reaction = {
+                        **audience_chat,
+                        "message": "那观众对此有什么评价？",
+                        "source_types": ["danmaku"],
+                    }
+                    mode = "danmaku_only"
+                    denied = (await client.post(CHAT, json=reaction)).json()
+                    assert denied["status"] == "clarify" and not denied["citations"]
+                    mode = ""
+                    reply = (await client.post(CHAT, json=reaction)).json()
+                    assert [(c["source_type"], c["event_id"]) for c in reply["citations"]] == [
+                        ("danmaku", "9001")
+                    ]
+                    reply = (
+                        await client.post(CHAT, json={**reaction, "time_hint": "过去十分钟"})
+                    ).json()
+                    assert {c["event_id"] for c in reply["citations"]} == {"9000", "9001"}
+                    reply = (
+                        await client.post(
+                            CHAT, json={**reaction, "message": "那现在观众对此有什么评价？"}
+                        )
+                    ).json()
+                    assert [c["event_id"] for c in reply["citations"]] == ["9001"]
+
+                    redis.lrange.side_effect = RedisConnectionError("offline")
+                    assert (await client.post(CHAT, json=revise)).json()["status"] == "clarify"
+                    redis.pipeline.return_value.execute.side_effect = RedisConnectionError(
+                        "offline"
+                    )
+                    assert (await client.post(CHAT, json=initial)).json()["status"] == "ok"
+                    return
                 if case == "compose":
                     payload = {
                         "message": "分析最近五分钟弹幕话题，照着气氛写一条弹幕",
@@ -214,6 +514,6 @@ async def do_replay(monkeypatch, database_url, case):
                         assert answer["citations"] == item["citations"]
 
 
-@pytest.mark.parametrize("case", ["qa", "analysis", "draft", "compose"])
+@pytest.mark.parametrize("case", ["qa", "analysis", "draft", "compose", "memory", "dialogue"])
 async def test_migrated_entry_replay(monkeypatch, database_url, case):
     await do_replay(monkeypatch, database_url, case)

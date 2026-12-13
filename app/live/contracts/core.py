@@ -122,15 +122,6 @@ class AccessScope(Contract):
     expires_at_utc: Utc
 
 
-class LiveContext(Contract):
-    trace_id: Text
-    conversation_id: Text | None = None
-    scope: AccessScope
-    as_of: Utc
-    timezone: Text
-    targets: tuple[Target, ...]
-
-
 class Interval(Contract):
     start_ms: Count
     end_ms: Positive
@@ -162,6 +153,21 @@ class LiveEvent(EventRef, Interval):
 class LiveCitation(EventRef, Interval):
     claim_id: Text
     evidence_id: Text
+
+
+class LiveContext(Contract):
+    trace_id: Text
+    conversation_id: Text | None = None
+    scope: AccessScope
+    as_of: Utc
+    timezone: Text
+    targets: tuple[Target, ...]
+    draft_source: Text | None = None
+    qa_subject: Text | None = None
+    qa_anchor: LiveCitation | None = None
+    qa_source: SourceType | None = None
+    explicit_time: bool = False
+    time_point_ms: Count | None = None
 
 
 class Coverage(Source):

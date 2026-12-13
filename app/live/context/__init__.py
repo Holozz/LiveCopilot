@@ -8,6 +8,9 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from app.core.time import utcnow
 from app.live.contracts import AccessScope, LiveContext, LiveRequest, LiveResult, Target
 
+from .followup import follow_up
+from .time_hint import parse_time
+
 MS = timedelta(milliseconds=1)
 
 
@@ -71,13 +74,16 @@ class LiveContextProvider:
             zone = timezone(timedelta(hours=8))
         ids = request.live_session_ids
         sources = request.source_types
+        reference = follow_up(request.message)
+        conversational = request.conversation_id is not None and reference is not None
+        audience = conversational and reference is not None and reference.kind == "audience"
         try:
             scope = await self.fetch_scope(
                 dict(
                     principal_id=principal_id,
                     room_id=request.room_id,
                     live_session_ids=list(ids),
-                    source_types=list(sources),
+                    source_types=[] if audience else list(sources),
                     as_of=_stamp(as_of),
                 )
             )
@@ -111,32 +117,44 @@ class LiveContextProvider:
             return denied
         text = request.message
         direct = bool(re.fullmatch(r"(你好[，,！! ]*)?(你有什么功能|你能做什么)?[?？!！]*", text))
-        if (
-            "刚才那条" in text or text.startswith(("他刚才", "她刚才", "上一条"))
-        ) and not re.search("[：:]", text):
+        if not conversational and (
+            reference is not None
+            or (
+                ("刚才那条" in text or text.startswith(("他刚才", "她刚才", "上一条")))
+                and not re.search("[：:]", text)
+            )
+        ):
             return clarify("material")
-        hint = request.time_hint or text
-        minutes = re.search(r"(?:最近|过去|近)([0-9]{1,4}|五|十|一)分钟", hint)
-        yesterday = "昨天" in hint
-        if request.time_hint and not (minutes or yesterday or hint == "刚才"):
+        try:
+            timing = parse_time(
+                request.time_hint or text,
+                include_current=bool(request.time_hint) or conversational,
+                include_just_now=bool(request.time_hint) or not conversational,
+            )
+        except ValueError:
             return clarify("time_hint")
-        lower = None
-        if minutes or "刚才" in hint:
-            raw = minutes[1] if minutes else "5"
-            lower = as_of - timedelta(minutes=int({"五": "5", "十": "10", "一": "1"}.get(raw, raw)))
+        if request.time_hint and not timing.specified:
+            return clarify("time_hint")
+        lower = as_of - timedelta(minutes=timing.recent_minutes) if timing.recent_minutes else None
+        offsets = timing.offsets
+        if request.time_hint and timing.point_ms is not None:
+            offsets = (timing.point_ms, timing.point_ms + 1)
         targets = []
         # Keep the original permission boundary for sentences crossing the
         # query start. Never grant access beyond the request's frozen anchor.
         allowed = []
         for g in grants:
-            if yesterday and g.started_at_utc.astimezone(zone).date() != as_of.astimezone(
+            if timing.yesterday and g.started_at_utc.astimezone(zone).date() != as_of.astimezone(
                 zone
             ).date() - timedelta(days=1):
                 continue
             start = max(g.from_ms, (lower - g.started_at_utc) // MS) if lower else g.from_ms
-            end = min(g.to_ms, (as_of - g.started_at_utc) // MS)
+            grant_end = min(g.to_ms, (as_of - g.started_at_utc) // MS)
+            end = grant_end
+            if offsets:
+                start, end = max(start, offsets[0]), min(end, offsets[1])
             if start < end:
-                allowed.append(g.model_copy(update=dict(to_ms=end)))
+                allowed.append(g.model_copy(update=dict(to_ms=grant_end)))
                 targets.append(g.model_copy(update=dict(from_ms=start, to_ms=end)))
         sessions = {(t.room_id, t.live_session_id) for t in targets}
         if direct:
@@ -144,6 +162,8 @@ class LiveContextProvider:
             allowed = []
         elif len({t.room_id for t in targets}) > 1:
             return clarify("live_session_ids")
+        elif not sessions and timing.specified and grants:
+            return clarify("time_hint")
         elif not sessions or len(sessions) != max(1, len(set(ids))):
             return clarify("live_session_ids")
         elif any(
@@ -151,6 +171,14 @@ class LiveContextProvider:
             for _, sid in sessions
         ):
             return denied
+        if audience and not direct:
+            # Source selection governs retrieval. The prior turn may need verification in another source.
+            allowed = []
+            for g in scope.ranges:
+                if (g.room_id, g.live_session_id) in sessions:
+                    end = min(g.to_ms, (as_of - g.started_at_utc) // MS)
+                    if g.from_ms < end:
+                        allowed.append(g.model_copy(update={"to_ms": end}))
         return LiveContext(
             trace_id=trace_id,
             conversation_id=request.conversation_id,
@@ -158,6 +186,8 @@ class LiveContextProvider:
             as_of=as_of,
             timezone=name,
             targets=tuple(targets),
+            explicit_time=timing.specified,
+            time_point_ms=timing.point_ms,
         )
 
     async def recheck(self, scope: AccessScope, targets: tuple[Target, ...]) -> bool:
@@ -173,7 +203,7 @@ class LiveContextProvider:
                     principal_id=scope.principal_id,
                     room_id=targets[0].room_id,
                     live_session_ids=sorted({t.live_session_id for t in targets}),
-                    source_types=sorted({t.source_type for t in targets}),
+                    source_types=sorted({g.source_type for g in scope.ranges}),
                     as_of=_stamp(self.clock()),
                 )
             )

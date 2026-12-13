@@ -28,6 +28,8 @@ class ContextProvider(Protocol):
 class Budget(Protocol):
     def remaining_seconds(self) -> float: ...
 
+    def model_tokens_available(self, *, final: bool = False) -> int: ...
+
     async def reserve(
         self, kind: Literal["model", "tool"], tokens: int = 0, *, final: bool = False
     ) -> int | None:

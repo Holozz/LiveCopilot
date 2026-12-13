@@ -158,7 +158,7 @@ async def build_container(settings: Settings, seed: bool = False) -> AppContaine
     if settings.live_enabled:
         from app.live.runtime import LiveRuntime
 
-        container.live = LiveRuntime(settings, llm, rate_limiter)
+        container.live = LiveRuntime(settings, llm, rate_limiter, redis=redis)
         try:
             await container.live.start(engine)
         except BaseException:

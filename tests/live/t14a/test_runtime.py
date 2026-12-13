@@ -88,12 +88,16 @@ async def test_disconnect():
             cancelled.set()
 
     provider = AsyncMock()
-    provider.resolve.return_value = CONTEXT
-    service = LiveService(provider, LiveGraph(OfflineLLMProvider()), {"qa": slow}, AsyncMock())
-    stream = service.stream(LiveRequest(message="总结"), "17", "t")
+    provider.resolve.return_value = CONTEXT.model_copy(update={"conversation_id": "chat"})
+    memory = AsyncMock()
+    service = LiveService(
+        provider, LiveGraph(OfflineLLMProvider()), {"qa": slow}, AsyncMock(), memory=memory
+    )
+    stream = service.stream(LiveRequest(message="总结", conversation_id="chat"), "17", "t")
     await anext(stream)
     await anext(stream)
     await asyncio.wait_for(started.wait(), 2)
     await stream.aclose()
     assert cancelled.is_set()
     provider.recheck.assert_not_called()
+    memory.append.assert_not_awaited()
