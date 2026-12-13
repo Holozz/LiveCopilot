@@ -20,7 +20,7 @@ from app.core.time import utcnow
 from app.live.analysis import WindowConsumer
 from app.live.contracts import AccessScope, Target
 from app.live.indexing import IndexConsumer
-from app.live.ingress import StreamHubReplay
+from app.live.ingress import ClosingPass, StreamHubReplay
 from app.live.storage import SqlEventStore
 
 from .streamhub import StreamHub
@@ -58,6 +58,7 @@ class LiveWorker:
             raise ValueError("no background operation configured")
         self._closed: set[tuple[str, str]] = set()
         self._closed_attempt: dict[tuple[str, str], float] = {}
+        self._closing: dict[tuple[str, str], ClosingPass] = {}
         self._windows: dict[tuple[str, str], tuple[int, int, int]] = {}
         self._lock_db = None
         self._lock_engine = None
@@ -181,6 +182,11 @@ class LiveWorker:
         key = (target.room_id, target.live_session_id)
         replay = self.replay
         closed = target.ended_at_utc is not None
+        closing = self._closing.get(key)
+        if closing is not None and closing.target != target:
+            self._closing.pop(key)
+            self._closed_attempt.pop(key, None)
+            closing = None
         now = time.monotonic()
         if (
             replay
@@ -193,13 +199,15 @@ class LiveWorker:
         ):
             if closed:
                 self._closed_attempt[key] = now
+                closing = self._closing.setdefault(key, ClosingPass(target))
             coverage = await self._stage(
                 "sync",
-                lambda: replay.sync(self.store, target),
+                lambda: replay.sync(self.store, target, closing=closing),
                 min(_DEADLINE, (scope.expires_at_utc - utcnow()).total_seconds()),
             )
             if coverage == "complete" and closed:
                 self._closed.add(key)
+                self._closing.pop(key, None)
         if self.index:
             await self._stage(
                 "index",
