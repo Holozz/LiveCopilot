@@ -218,3 +218,44 @@ async def test_real_store_does_not_infer_sealed_from_session_end(tmp_path):
         assert index.search.await_count == 2
     finally:
         await engine.dispose()
+
+
+async def test_closed_coverage_and_generation_guard_runtime_cache(tmp_path):
+    engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path/'cache.db'}")
+    clock = Clock()
+    try:
+        async with engine.begin() as conn:
+            await conn.run_sync(metadata.create_all)
+        store = SqlEventStore(engine, clock=clock.now, index_version="idx-1")
+        index = AsyncMock()
+        index.search.return_value = RESULT
+        cache = CachedIndex(
+            index,
+            store,
+            MemoryIndexCache(),
+            cache_version="model-v1",
+            index_version="idx-1",
+            clock=clock.now,
+            version_for_target=store.candidate_version,
+        )
+        args = (SCOPE, (DANMAKU,), "Redis", "hybrid", LIMITS)
+
+        await store.append_page(DANMAKU, (EVENT,), "12")
+        assert await store.ack("index", DANMAKU, 1, 0)
+        for _ in range(2):
+            await cache.search(*args)
+        assert index.search.await_count == 2
+        assert not (await store.candidate_version(TRANSCRIPT)).sealed
+
+        await store.append_page(DANMAKU, (), "12", complete=True)
+        for _ in range(2):
+            await cache.search(*args)
+        assert index.search.await_count == 3
+
+        other = SqlEventStore(engine, clock=clock.now, index_version="idx-2")
+        assert (await other.version(DANMAKU)).indexed_through == 0
+        await store.append(EVENT.model_copy(update={"revision": 2, "op": "delete", "text": None}))
+        await cache.search(*args)
+        assert index.search.await_count == 4
+    finally:
+        await engine.dispose()

@@ -4,7 +4,7 @@ import hashlib
 import json
 import time
 from collections import OrderedDict
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from datetime import datetime
 
 from app.core.time import utcnow
@@ -20,7 +20,6 @@ from app.live.contracts import (
     LiveChunk,
     Mode,
     ScopeVersion,
-    Session,
     Target,
 )
 
@@ -103,6 +102,7 @@ class CachedIndex:
         cache_version: str,
         index_version: str,
         clock: Callable[[], datetime] = utcnow,
+        version_for_target: Callable[[Target], Awaitable[ScopeVersion]] | None = None,
     ) -> None:
         if not cache_version.strip() or not index_version.strip():
             raise ValueError("cache and index versions are required")
@@ -112,6 +112,7 @@ class CachedIndex:
         self._cache_version = cache_version
         self._index_version = index_version
         self._clock = clock
+        self._version_for_target = version_for_target
 
     async def upsert(self, chunk: LiveChunk, vector: tuple[float, ...], index_version: str) -> None:
         await self._index.upsert(chunk, vector, index_version)
@@ -119,8 +120,9 @@ class CachedIndex:
     async def retire(self, chunk: ChunkRef, index_version: str) -> None:
         await self._index.retire(chunk, index_version)
 
-    async def _versions(self, sessions: tuple[Session, ...]) -> tuple[ScopeVersion, ...]:
-        return tuple([await self._store.version(session) for session in sessions])
+    async def _versions(self, targets: tuple[Target, ...]) -> tuple[ScopeVersion, ...]:
+        read = self._version_for_target or self._store.version
+        return tuple([await read(target) for target in targets])
 
     async def _verified(
         self,
@@ -185,21 +187,17 @@ class CachedIndex:
         if any(t.ended_at_utc is None or t.ended_at_utc > now for t in filters):
             return await self._index.search(scope, filters, query, mode, limits)
 
-        sessions = tuple(
-            dict.fromkeys(
-                Session(room_id=f.room_id, live_session_id=f.live_session_id) for f in filters
-            )
-        )
+        targets = tuple(dict.fromkeys(filters))
         cache_key = None
         try:
-            versions = await self._versions(sessions)
+            versions = await self._versions(targets)
             if all(
                 v.room_id == s.room_id
                 and v.live_session_id == s.live_session_id
                 and v.sealed
                 and v.change_seq == v.indexed_through
                 and v.index_version == self._index_version
-                for s, v in zip(sessions, versions, strict=True)
+                for s, v in zip(targets, versions, strict=True)
             ):
                 grants = tuple(g for group in groups for g in group)
                 cache_key = _key(
@@ -210,7 +208,7 @@ class CachedIndex:
                     cached = IndexResult.model_validate_json(raw)
                     if (
                         await self._verified(scope, filters, cached, mode)
-                        and await self._versions(sessions) == versions
+                        and await self._versions(targets) == versions
                     ):
                         if self._clock() >= scope.expires_at_utc:
                             raise PermissionError("expired index scope")
@@ -225,7 +223,7 @@ class CachedIndex:
             try:
                 if (
                     await self._verified(scope, filters, result, mode)
-                    and await self._versions(sessions) == versions
+                    and await self._versions(targets) == versions
                 ):
                     if self._clock() < scope.expires_at_utc:
                         await self._cache.set(cache_key, result.model_dump_json().encode())

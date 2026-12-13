@@ -3,7 +3,7 @@
 import json
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
-from datetime import datetime
+from datetime import datetime, timedelta
 from hashlib import sha256
 from typing import Literal
 
@@ -76,9 +76,17 @@ def _coverage(interval: Target, until: int) -> Coverage:
 
 
 class SqlEventStore:
-    def __init__(self, engine: AsyncEngine, *, clock: Callable[[], datetime] = utcnow):
+    def __init__(
+        self,
+        engine: AsyncEngine,
+        *,
+        clock: Callable[[], datetime] = utcnow,
+        index_version: str | None = None,
+    ):
         self.engine = engine
         self.clock = clock
+        self.index_version = index_version
+        self._index_consumer = f"index:{index_version}" if index_version else "index"
 
     @asynccontextmanager
     async def _read(self) -> AsyncIterator[AsyncConnection]:
@@ -201,6 +209,8 @@ class SqlEventStore:
             return tuple(Change.model_validate_json(d) for d in await c.scalars(query))
 
     async def _offset(self, c: AsyncConnection, consumer: str, session: Session) -> int:
+        if consumer == "index":
+            consumer = self._index_consumer
         return int(
             await c.scalar(
                 select(offsets.c.through).filter_by(**_session(session), consumer=consumer)
@@ -221,7 +231,10 @@ class SqlEventStore:
             pos = await self._offset(c, consumer, session)
             if pos != expected_version or not pos < through <= seq:
                 return False
-            key = dict(**_session(session), consumer=consumer)
+            key = dict(
+                **_session(session),
+                consumer=self._index_consumer if consumer == "index" else consumer,
+            )
             stmt = update(offsets).filter_by(**key) if pos else insert(offsets).values(**key)
             await c.execute(stmt.values(through=through))
             return True
@@ -234,6 +247,7 @@ class SqlEventStore:
             change_seq=seq,
             content_version=seq,
             indexed_through=await self._offset(c, "index", s),
+            index_version=self.index_version,
             summary_version=row.summary_version if row else None,
             sealed=False,
         )
@@ -241,6 +255,26 @@ class SqlEventStore:
     async def version(self, session: Session) -> ScopeVersion:
         async with self._read() as c:
             return await self._version(c, session)
+
+    async def candidate_version(self, target: Target) -> ScopeVersion:
+        """Certify coverage for this source in the same snapshot as the index offset."""
+        async with self._read() as c:
+            version = await self._version(c, target)
+            if not self.index_version or target.ended_at_utc is None:
+                return version
+            row = (await c.execute(select(sources).filter_by(**_source(target)))).first()
+            if row is None:
+                return version
+            observed = Target.model_validate_json(row.target)
+            duration = (target.ended_at_utc - target.started_at_utc) // timedelta(milliseconds=1)
+            sealed = (
+                observed.started_at_utc == target.started_at_utc
+                and observed.ended_at_utc == target.ended_at_utc
+                and observed.from_ms == 0
+                and observed.to_ms == duration
+                and row.complete_until >= duration >= target.to_ms
+            )
+            return version.model_copy(update={"sealed": sealed})
 
     def _authorize(self, scope: AccessScope, target: Target) -> None:
         if scope.expires_at_utc <= self.clock() or not any(
