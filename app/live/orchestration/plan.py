@@ -1,19 +1,22 @@
-"""Only the server binds scopes. The planner may propose dependency edges."""
+"""Build scoped tasks from rules and validated model proposals."""
 
 import re
 from graphlib import TopologicalSorter
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.live.contracts import Capability, InputRef, LiveContext, LiveRequest, TaskPlan, TaskSpec
 
 
-class Edges(BaseModel):
+class Proposal(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    dependencies: dict[str, tuple[InputRef, ...]]
+    dependencies: dict[str, tuple[InputRef, ...]] | None = None
+    additional_capabilities: tuple[Capability, ...] = Field(default=(), max_length=3)
 
 
-def template(ctx: LiveContext, req: LiveRequest) -> TaskPlan:
+def template(
+    ctx: LiveContext, req: LiveRequest, *, additional: tuple[Capability, ...] = ()
+) -> TaskPlan:
     text = req.message
     tasks: list[TaskSpec] = []
     analysis = any(x in text for x in ("分析", "统计", "热词", "情绪", "讨论什么"))
@@ -21,6 +24,9 @@ def template(ctx: LiveContext, req: LiveRequest) -> TaskPlan:
     qa = not (analysis or draft) or any(
         x in text for x in ("总结", "主播何时", "为什么", "另外查", "是否")
     )
+
+    use_analysis = analysis or "analysis" in additional
+    use_qa = qa or "qa" in additional
 
     def add(
         key: str, cap: Capability, *, session: str | None = None, refs: tuple[InputRef, ...] = ()
@@ -44,15 +50,16 @@ def template(ctx: LiveContext, req: LiveRequest) -> TaskPlan:
             )
         )
 
-    if analysis:
+    if use_analysis:
         add("a", "analysis")
-    if qa:
+    if use_qa:
         sessions = list(dict.fromkeys(t.live_session_id for t in ctx.targets))
         for i, sid in enumerate(sessions):
             add("q" if len(sessions) == 1 else f"q{i+1}", "qa", session=sid)
-    if draft:
+    if draft or "draft" in additional:
         refs: tuple[InputRef, ...] = ()
-        if analysis and "另外" not in text:
+        linked_draft = "另外" not in text
+        if use_analysis and linked_draft:
             # Literal topics are available even when sentiment is disabled.
             refs = (
                 InputRef(task_id="a", field="window"),
@@ -60,8 +67,9 @@ def template(ctx: LiveContext, req: LiveRequest) -> TaskPlan:
             )
             if "情绪" in text or "情感" in text:
                 refs += (InputRef(task_id="a", field="sentiment"),)
-        elif qa and "另外" not in text:
-            refs = tuple(
+        # Adding analysis to a QA-backed draft must preserve its existing QA input.
+        if use_qa and linked_draft and (not use_analysis or (qa and not analysis)):
+            refs += tuple(
                 InputRef(task_id=t.task_id, field="claims") for t in tasks if t.capability == "qa"
             )
         add("d", "draft", refs=refs)
@@ -86,13 +94,17 @@ def validate(plan: TaskPlan, ctx: LiveContext, limit: int) -> None:
     tuple(TopologicalSorter({k: t.depends_on for k, t in tasks.items()}).static_order())
 
 
-def bind(plan: TaskPlan, edges: Edges) -> TaskPlan:
-    if set(edges.dependencies) != {t.task_id for t in plan.tasks}:
+def bind(plan: TaskPlan, dependencies: dict[str, tuple[InputRef, ...]]) -> TaskPlan:
+    if set(dependencies) != {t.task_id for t in plan.tasks}:
         raise ValueError("unknown tasks")
     tasks = []
     for t in plan.tasks:
-        refs = edges.dependencies[t.task_id]
-        if not set(t.inputs) <= set(refs) or any(r.allow_partial for r in refs):
+        refs = dependencies[t.task_id]
+        if (
+            not set(t.inputs) <= set(refs)
+            or len(refs) != len(set(refs))
+            or any(r.allow_partial for r in refs)
+        ):
             raise ValueError("cannot weaken required input")
         if t.capability != "draft" and refs:
             raise ValueError("independent tasks")

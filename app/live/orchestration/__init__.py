@@ -30,7 +30,7 @@ from app.providers.fake import OfflineLLMProvider
 from app.providers.json_parser import parse_model
 
 from .budget import BudgetLimits, SharedBudget
-from .plan import Edges, bind, template, validate
+from .plan import Proposal, bind, template, validate
 
 
 class State(TypedDict, total=False):
@@ -40,6 +40,7 @@ class State(TypedDict, total=False):
     handlers: Mapping[Capability, Handler]
     progress: Progress | None
     plan: TaskPlan
+    required_plan: TaskPlan
     result: LiveResult
 
 
@@ -174,19 +175,19 @@ async def dispatch(
 
 async def execute(state: State) -> dict[str, LiveResult]:
     tasks = state["plan"].tasks
+    replanned = state["plan"].plan_revision != 1
     done: dict[str, TaskResult] = {}
     while len(done) < len(tasks):
         ready = [t for t in tasks if t.task_id not in done and done.keys() >= set(t.depends_on)]
         batch_tasks = ready[: state["budget"].limits.concurrency]
         for i, task in enumerate(batch_tasks):
-            if task.capability != "draft" or state["plan"].plan_revision != 1:
+            if task.capability != "draft" or replanned:
                 continue
             if project(task, done) is not None:
                 continue
             # A planner may add sentiment even when only the window and topics
             # were requested. Never drop a required field or a source dependency.
-            base = template(state["context"], state["request"])
-            required = next(t for t in base.tasks if t.task_id == task.task_id)
+            required = next(t for t in state["required_plan"].tasks if t.task_id == task.task_id)
             extra = set(task.inputs) - set(required.inputs)
             if (
                 extra
@@ -194,6 +195,7 @@ async def execute(state: State) -> dict[str, LiveResult]:
                 and project(required, done) is not None
             ):
                 batch_tasks[i] = required
+                replanned = True
                 if state["progress"]:
                     await state["progress"]("replan", "started")
         async with asyncio.TaskGroup() as tg:
@@ -271,12 +273,22 @@ class LiveGraph:
                 error_code="invalid_plan",
                 answer="无法在当前范围执行任务。",
             )
-        if (
-            len(plan.tasks) == 1
-            or isinstance(self.llm, OfflineLLMProvider)
-            or not state["handlers"]
-        ):
-            return {"plan": plan}
+        request = state["request"]
+        requested = {task.capability for task in plan.tasks}
+        extra_allowed = tuple(
+            cap
+            for cap in state["handlers"]
+            if cap not in requested
+            and (cap != "analysis" or any(t.source_type == "danmaku" for t in ctx.targets))
+        )
+        compound = len(plan.tasks) > 1 or (
+            bool(extra_allowed)
+            and any(
+                word in request.message for word in ("然后", "接着", "另外", "顺便", "同时", "再帮")
+            )
+        )
+        if isinstance(self.llm, OfflineLLMProvider) or not state["handlers"] or not compound:
+            return {"plan": plan, "required_plan": plan}
         budget = state["budget"]
         spec = {t.task_id: t.capability for t in plan.tasks}
         required = {
@@ -284,21 +296,19 @@ class LiveGraph:
             for t in plan.tasks
         }
         prompt = (
-            "只返回 JSON，dependencies 将每个任务 ID 映射到输入数组。独立项用 []。"
+            "只返回 JSON。分析、问答、草稿分别对应 analysis、qa、draft。"
+            "additional_capabilities 可列出用户明确请求但下列任务遗漏的能力。"
+            "禁止新增用户没有请求的能力，禁止修改房间、场次、时间和来源。"
+            f"可补充能力 {json.dumps(extra_allowed)}。补充能力时省略 dependencies，由程序构造依赖。"
+            "仅修订已有任务时，dependencies 将每个任务 ID 映射到输入数组。独立项用 []。"
             "保留全部必需输入。只有 draft 可依赖 analysis 的 window、topics 或 qa 的 claims。"
             "仅在必需输入列出时使用 sentiment。"
             f"任务 {spec}。最小合法方案 {json.dumps({'dependencies': required})}"
         )
-        text = state["request"].message
+        text = request.message
         ticket = await budget.reserve("model", len((prompt + text).encode()) + 512)
         if ticket is None:
-            return finish(
-                state,
-                kind="TASK",
-                status="unavailable",
-                error_code="budget_exhausted",
-                answer="请求预算不足。",
-            )
+            return {"plan": plan, "required_plan": plan}
         tokens = None
         try:
             async with asyncio.timeout(budget.remaining_seconds()):
@@ -308,14 +318,25 @@ class LiveGraph:
                     response_format={"type": "json_object"},
                 )
             tokens = response.usage.total_tokens or None
-            bound = bind(plan, parse_model(response.content, Edges))
+            proposal = parse_model(response.content, Proposal)
+            selected = proposal.additional_capabilities
+            if len(selected) != len(set(selected)) or not set(selected) <= set(extra_allowed):
+                raise ValueError("invalid capabilities")
+            if selected and proposal.dependencies is not None:
+                raise ValueError("expanded tasks use server-owned dependencies")
+            required_plan = template(ctx, request, additional=selected) if selected else plan
+            bound = (
+                bind(required_plan, proposal.dependencies)
+                if proposal.dependencies is not None
+                else required_plan
+            )
             validate(bound, ctx, self.limits.max_tasks)
-            return {"plan": bound}
+            return {"plan": bound, "required_plan": required_plan}
         except Exception:
             # One deterministic repair. Never rerun a completed branch.
             if state["progress"]:
                 await state["progress"]("replan", "started")
-            return {"plan": plan.model_copy(update={"plan_revision": 2})}
+            return {"plan": plan.model_copy(update={"plan_revision": 2}), "required_plan": plan}
         finally:
             await budget.settle(ticket, tokens=tokens)
 

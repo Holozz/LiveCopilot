@@ -10,7 +10,7 @@ from app.live.orchestration.budget import BudgetLimits, SharedBudget
 from app.live.orchestration.plan import template, validate
 from app.providers.base import LLMResponse
 from app.providers.fake import OfflineLLMProvider
-from tests.live.shared.fakes import CONTEXT, HANDLERS, Clock, fake_handler
+from tests.live.shared.fakes import CONTEXT, HANDLERS, TRANSCRIPT, Clock, fake_handler
 
 
 async def test_draft_from_topics_without_sentiment():
@@ -107,6 +107,75 @@ async def test_replan_only_optional_sentiment_after_analysis(required):
     assert result.results[-1].status == ("skipped" if required else "ok")
     assert sum(c.args[0] == "replan" for c in progress.await_args_list) == int(not required)
     assert llm.generate.await_count == 1
+
+
+@pytest.mark.parametrize(
+    "proposal,expected",
+    [
+        ({"additional_capabilities": ["analysis"]}, ["analysis", "qa"]),
+        ({"additional_capabilities": ["qa"]}, ["qa"]),
+        ({"additional_capabilities": ["analysis", "analysis"]}, ["qa"]),
+        ({"additional_capabilities": ["analysis"], "room_id": "99"}, ["qa"]),
+        ({"additional_capabilities": ["publish"]}, ["qa"]),
+    ],
+)
+async def test_compound_planner_can_add_an_authorized_missing_capability(proposal, expected):
+    llm = AsyncMock()
+    llm.generate.return_value = LLMResponse(json.dumps(proposal))
+    result = await LiveGraph(llm).run(
+        CONTEXT,
+        LiveRequest(message="主播何时提到 Redis？顺便给一下观众刷屏最多的词。"),
+        HANDLERS,
+    )
+    assert [r.capability for r in result.results] == expected
+    assert result.usage.model_calls == 1
+
+
+@pytest.mark.parametrize(
+    "enabled,has_danmaku,max_tasks", [(False, True, 3), (True, False, 3), (True, True, 1)]
+)
+async def test_compound_planner_respects_available_capabilities_and_task_limit(
+    enabled, has_danmaku, max_tasks
+):
+    llm = AsyncMock()
+    llm.generate.return_value = LLMResponse('{"additional_capabilities":["analysis"]}')
+    context = CONTEXT if has_danmaku else CONTEXT.model_copy(update={"targets": (TRANSCRIPT,)})
+    handlers = HANDLERS if enabled else {"qa": fake_handler}
+    result = await LiveGraph(llm, BudgetLimits(max_tasks=max_tasks)).run(
+        context,
+        LiveRequest(message="主播何时提到 Redis？顺便给一下观众刷屏最多的词。"),
+        handlers,
+    )
+    assert [r.capability for r in result.results] == ["qa"]
+
+
+async def test_planner_added_analysis_keeps_required_qa_dependency():
+    llm = AsyncMock()
+    llm.generate.return_value = LLMResponse('{"additional_capabilities":["analysis"]}')
+    observed = []
+
+    async def draft(task, context, inputs, budget):
+        observed.extend(inputs)
+        return await fake_handler(task, context, inputs, budget)
+
+    result = await LiveGraph(llm).run(
+        CONTEXT,
+        LiveRequest(message="总结主播为什么推荐 Redis，再写一条弹幕，也给一下观众刷屏最多的词。"),
+        {**HANDLERS, "draft": draft},
+    )
+    assert result.status == "ok"
+    assert {i.task_id for i in observed} == {"a", "q"}
+    assert all(i.window is not None and i.topics for i in observed if i.task_id == "a")
+    assert all(i.claims for i in observed if i.task_id == "q")
+
+
+async def test_exhausted_planner_budget_uses_template():
+    llm = AsyncMock()
+    result = await LiveGraph(llm, BudgetLimits(models=0)).run(
+        CONTEXT, LiveRequest(message="统计热词并写两条弹幕"), HANDLERS
+    )
+    llm.generate.assert_not_called()
+    assert [r.capability for r in result.results] == ["analysis", "draft"]
 
 
 async def test_parallel_and_repair():
