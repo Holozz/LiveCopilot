@@ -10,7 +10,7 @@
 | [Chapter 2 · 知识如何成为可核验的答案](interview/chapter2.md) | 文档如何变成证据？召回、精排、多跳各解决什么问题？ | `app/retrieval/`、`app/guardrails/hallucination.py` |
 | [Chapter 3 · 当系统开始行动](interview/chapter3.md) | 工具如何约束权限、确认、重试、幂等和上下文预算？ | `app/tools/`、`app/memory/`、`app/core/retry.py` |
 
-三章后面附有 [逐题追问资料](interview/README.md#逐题追问资料)。指标统一以历史离线记录 [eval/MEASURED.md](../eval/MEASURED.md) 为准。
+三章后面附有 [逐题追问资料](interview/README.md#逐题追问资料)。指标统一以历史离线记录 [eval/MEASURED.md](../../eval/MEASURED.md) 为准。
 
 ## 17 个考察维度怎样对应三章
 

@@ -1,4 +1,6 @@
-# Adaptive RAG Web 前端
+# 原客服工作台（React）
+
+直播助手的 Vue 界面位于 StreamHub 主播控制台。[双项目联调](../docs/local-live.md)
 
 基于 React、TypeScript 和 Vite 的聊天工作台。界面采用 ChatGPT 式布局，支持流式回答、来源引用、本地会话搜索与人工确认卡片。
 
