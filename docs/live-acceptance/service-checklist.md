@@ -1,0 +1,45 @@
+# 真实环境联调记录与复核清单
+
+2026-12-13 · [架构和当前进度](../live-architecture/README.md) · [离线基线](README.md)
+
+## 已验证
+
+| 范围 | 环境与结果 | 边界 |
+| --- | --- | --- |
+| 应用回归 | LiveCopilot `e8b7ff1`，pytest 378 项通过，4 项跳过的 SDK 检查在独立 qdrant-client 1.20.0 环境全部通过。Ruff 与 mypy 通过。 | 存在一条 LangGraph 依赖弃用预警。 |
+| Java 服务 | StreamHub `27785e7`，JDK 21，Maven，Docker Desktop，Testcontainers 运行 MySQL 和 Redis。共 58 项通过，0 跳过。 | 本次 Docker 引擎最低 API 为 1.44。首次运行跳过 14 项，仅对测试进程设置 `JAVA_TOOL_OPTIONS=-Dapi.version=1.44` 后重新运行。 |
+| SQL 投影 | 临时 PostgreSQL 17 Alpine 空库升级至 0003，五个并发相同写入只应用一次，重复、修订、删除及消费进度竞争通过。两个 worker 互斥，释放后可重新获取。降至 0002 再升级，索引确认进度仍为 3。 | 项目 Compose 使用的 PostgreSQL 16 尚未复测。 |
+| 跨仓 HTTP | 隔离 Spring Cloud Gateway 加载 `CopilotRoutes`，通过 Uvicorn 调 FastAPI。Spring MVC 加载 `CopilotController` 和 `GlobalExceptionHandler`，MySQL 8.4 提供两房间数据，补拉结果写入 PostgreSQL。 | 身份 introspect 由测试替身提供，未纳入完整登录、Nginx、线上配置或生产数据。 |
+| Q6 | 独立 Qdrant 1.20.0，中文 BM25、BGE 稠密检索与 Query API 服务端 RRF 均可用。 | 本地小样本仅证明路径可用。尚未衡量精排、真实流量和回答质量。 |
+
+网关用例请求 `POST /api/v1/live/chat` 和 `POST /api/v1/live/chat/stream`。房主 1700 对房间 4200 场次 5010 的请求都引用第 480 秒的同一条弹幕，流式正文拼接与 JSON 一致。上游返回 partial，回答保留覆盖缺口。房间 4300 的房主 1800 请求该场次得到 forbidden，无正文泄漏。两条路径使用 GET 或额外尾斜杠在隔离网关返回 404。中途撤权和撤回由[模拟入口回放](../../tests/live/t15/test_live_entry.py)覆盖，真实断连待测。
+
+### Q6 小样本记录
+
+用 `BAAI/bge-small-zh-v1.5` 在本地预计算 512 维归一化向量。测试房间三条记录为“主播在说缓存雪崩”“今天吃午饭”“开播时麦克风有杂音”。另一房间放入第一条的副本。以“缓存”“午饭”“麦克风”轮流查询，每种方式 30 次，单并发。测试 K 为 5、6、3，服务端 RRF 的 k 为 2。耗时从调用适配器到解析响应，含本机 HTTP，不含模型推理或应用精排。
+
+| 方式 | 三题首位命中 | 越房结果 | P50 ms | P95 ms |
+| --- | --- | --- | --- | --- |
+| BM25 | 3/3 | 0 | 2.71 | 3.71 |
+| BGE | 3/3 | 0 | 49.94 | 50.62 |
+| 混合 | 3/3 | 0 | 49.98 | 50.50 |
+
+三题均能按字面命中，无法据此判定混合检索的提升。下一轮加入同义改写、难负例、时间边界和撤回样本，按真实模型编码、查询、精排和总耗时分段记录。
+
+## 复核条件
+
+使用独立测试库和临时端口。上表记录一次性隔离联调，以下为复核要点。
+
+| 阶段 | 环境与配置 | 验收 |
+|---|---|---|
+| Python 回放 | 现有依赖、SQLite 和模拟上游 | `python -m pytest -q`。JSON/SSE 一致，撤权和撤回后正文不发布 |
+| StreamHub | POM 目标 Java 17，已检测到 JDK 21 和 Maven。准备 StreamHub 自身需用的测试服务，配置可信鉴权、scope 和单独的补拉凭据 | `mvn -pl live-service,gateway-service -am test`。再使用测试账号与两个房间，分别核验用户、场次、精确路由和 SSE |
+| PostgreSQL | 沿用项目 Compose 的 PostgreSQL 16，使用新建测试库，把 `MIGRATION_DATABASE_URL` 指向该库 | 验证 0003 升级和回退，验证并发投影和后台单实例锁 |
+| 直播检索 | 独立的 Qdrant 1.20.0 或经实测兼容的更高版本，配置新集合和与查询一致的 BGE 向量维度。现有客服 Compose 镜像是 v1.12.5 | 核验中文 BM25、稠密召回、前置授权过滤和服务端 RRF。分别记录单路与混合的 Recall、排序和耗时 |
+| 模型 | 先完成无模型的证据摘录，再注入已授权的模型环境和测试数据 | 核验逐项引用、忠实度、候选过滤、成本与延迟。上游真实弹幕只能支持弹幕证据，转写需要另有来源 |
+
+Qdrant 官方文档将原生全文 BM25 计分标为自 1.20.0 可用。启动时校验独立集合的文本索引、维度和代次。旧客服向量库保留其现有版本与数据。[Qdrant 全文索引说明](https://qdrant.tech/documentation/indexing/#bm25-scoring)
+
+开启后台摘要需同时设置 `LIVE_WORKER_ENABLED` 和 `LIVE_SUMMARIES_ENABLED`。已闭播且获准的场次按原文构建场次、时间段和片段层，保留覆盖缺口。摘要可经当前检索端口读取。启用摘要读取时，关播场次总结先检索场次摘要，再回查原文。缺摘要时直接查询原文。当前 SQL 投影没有可信封存及索引代次证明，历史候选缓存保持旁路。
+
+应用启动及回放配置见 [离线验收报告](README.md) 和 [环境变量样例](../../.env.example)。联调阶段先复核端口和独立卷，再启用网关分流；生产切换须在真实服务验证完成后单独确认。

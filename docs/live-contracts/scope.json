@@ -1,0 +1,58 @@
+{
+  "method": "POST",
+  "path": "/internal/copilot/v1/scope",
+  "request": {
+    "principal_id": "17",
+    "room_id": "42",
+    "live_session_ids": [
+      "501"
+    ],
+    "source_types": [
+      "danmaku"
+    ],
+    "as_of": "2026-12-12T10:10:00.000Z"
+  },
+  "ok": {
+    "success": true,
+    "data": {
+      "principal_id": "17",
+      "authz_version": "v1",
+      "expires_at_utc": "2026-12-12T10:11:00.000Z",
+      "ranges": [
+        {
+          "room_id": "42",
+          "live_session_id": "501",
+          "source_type": "danmaku",
+          "from_ms": 0,
+          "to_ms": 600000,
+          "started_at_utc": "2026-12-12T10:00:00.000Z",
+          "ended_at_utc": "2026-12-12T10:10:00.000Z"
+        }
+      ]
+    },
+    "code": "OK",
+    "message": "success",
+    "traceId": "sample-01",
+    "timestamp": "2026-12-12T10:10:00.000Z"
+  },
+  "forbidden_request": {
+    "principal_id": "17",
+    "room_id": "42",
+    "live_session_ids": [
+      "501",
+      "502"
+    ],
+    "source_types": [
+      "danmaku"
+    ],
+    "as_of": "2026-12-12T10:10:00.000Z"
+  },
+  "forbidden": {
+    "success": false,
+    "data": null,
+    "code": "FORBIDDEN",
+    "message": "forbidden",
+    "traceId": "sample-01",
+    "timestamp": "2026-12-12T10:10:00.000Z"
+  }
+}

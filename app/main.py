@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Build the container on startup and release it on shutdown."""
-    settings = get_settings()
+    settings = app.state.settings
     configure_logging(settings)
     container = await build_container(settings)
     app.state.container = container
@@ -64,9 +64,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     prefix = resolved.api_v1_prefix
+    app.state.settings = resolved
     app.include_router(health.router, prefix=prefix)
     app.include_router(chat.router, prefix=prefix)
     app.include_router(admin.router, prefix=prefix)
+    if resolved.live_enabled:
+        from app.api.routes.live import router as live_router
+
+        app.include_router(live_router, prefix=prefix)
 
     @app.middleware("http")
     async def request_context(request: Request, call_next):

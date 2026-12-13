@@ -1,0 +1,149 @@
+{
+  "version": "0.2",
+  "timezone": "Asia/Shanghai",
+  "principal_id": "7",
+  "anchors": {"now":"2026-12-12T10:10:00.000Z", "tomorrow":"2026-12-13T10:10:00.000Z"},
+  "sessions": {
+    "501":{"room_id":"42","started_at_utc":"2026-12-12T10:00:00.000Z","ended_at_utc":"2026-12-12T10:11:00.000Z"},
+    "500":{"room_id":"42","started_at_utc":"2026-12-12T09:00:00.000Z","ended_at_utc":"2026-12-12T09:10:00.000Z"},
+    "503":{"room_id":"43","started_at_utc":"2026-12-12T09:00:00.000Z","ended_at_utc":"2026-12-12T09:10:00.000Z"}
+  },
+  "grants": {
+    "both":[["501","transcript",0,660000],["501","danmaku",0,660000],["500","transcript",0,600000]],
+    "single":[["501","transcript",0,660000],["501","danmaku",0,660000]],
+    "limited":[["501","transcript",300000,600000]],
+    "chat":[["501","danmaku",0,660000]],
+    "revoked":[]
+  },
+  "events": {
+    "before":{"live_session_id":"501","source_type":"transcript","event_id":"1","revision":1,"start_ms":299000,"end_ms":300000,"received_at_utc":"2026-12-12T10:05:00.100Z","op":"upsert","text":"先休息一下。"},
+    "overlap":{"live_session_id":"501","source_type":"transcript","event_id":"2","revision":1,"start_ms":299000,"end_ms":301000,"received_at_utc":"2026-12-12T10:05:01.200Z","op":"upsert","text":"接下来讲缓存。"},
+    "after":{"live_session_id":"501","source_type":"transcript","event_id":"3","revision":1,"start_ms":600000,"end_ms":601000,"received_at_utc":"2026-12-12T10:10:01.200Z","op":"upsert","text":"现在讲数据库。"},
+    "t1":{"live_session_id":"501","source_type":"transcript","event_id":"4","revision":1,"start_ms":480000,"end_ms":484000,"received_at_utc":"2026-12-12T10:08:04.200Z","op":"upsert","text":"推荐默认开启 Redis。"},
+    "fixed":{"live_session_id":"501","source_type":"transcript","event_id":"4","revision":2,"start_ms":480000,"end_ms":484000,"received_at_utc":"2026-12-12T10:08:35.000Z","op":"upsert","text":"不推荐默认开启 Redis。"},
+    "late":{"live_session_id":"501","source_type":"transcript","event_id":"5","revision":1,"start_ms":474000,"end_ms":477000,"received_at_utc":"2026-12-12T10:09:39.000Z","op":"upsert","text":"这个服务的访问量很小。"},
+    "d1":{"live_session_id":"501","source_type":"danmaku","event_id":"9001","revision":1,"start_ms":485000,"end_ms":485001,"received_at_utc":"2026-12-12T10:08:05.030Z","op":"upsert","text":"Redis 好快！"},
+    "d2":{"live_session_id":"501","source_type":"danmaku","event_id":"9002","revision":1,"start_ms":485100,"end_ms":485101,"received_at_utc":"2026-12-12T10:08:05.120Z","op":"upsert","text":"Redis 好快！"},
+    "withdraw":{"live_session_id":"501","source_type":"danmaku","event_id":"9002","revision":2,"start_ms":485100,"end_ms":485101,"received_at_utc":"2026-12-12T10:09:10.000Z","op":"delete","text":null},
+    "other":{"live_session_id":"500","source_type":"transcript","event_id":"4","revision":1,"start_ms":480000,"end_ms":484000,"received_at_utc":"2026-12-12T09:08:04.500Z","op":"upsert","text":"Redis 热点缓存建议开启。"},
+    "denied":{"live_session_id":"503","source_type":"transcript","event_id":"4","revision":1,"start_ms":480000,"end_ms":484000,"received_at_utc":"2026-12-12T09:08:04.500Z","op":"upsert","text":"Redis 默认开启，Redis 配置，Redis 推荐清单。"}
+  },
+  "sequences": {
+    "bounds":["before","overlap","fixed","other","denied","after"],
+    "discussion":["denied","other","t1","d1","d2","d1","fixed","late"],
+    "revision":["other","denied","t1","fixed","t1"],
+    "withdrawal":["d1","d2","d1","withdraw","d2"],
+    "foreign":["denied","other"],
+    "recovery":["overlap","late","fixed"]
+  },
+  "cases": [
+    {
+      "case_id":"recent","anchor":"now","grant":"both","sequence":"bounds",
+      "request":{"message":"总结最近五分钟","live_session_ids":["501"],"source_types":["transcript"]},
+      "expected":{"kind":"TASK","status":"ok","tasks":{"q":["qa"]},"allow":["overlap","fixed"],"forbid":["before","after","denied","other"],"window":[300000,600000],"page_size":1,"planner_calls":0,"check":"先按时间范围查完所有页，讲到缓存且不推荐默认开启 Redis。"}
+    },
+    {
+      "case_id":"clipped","anchor":"now","grant":"limited","sequence":"bounds",
+      "request":{"message":"总结最近五分钟","live_session_ids":["501"],"source_types":["transcript"]},
+      "expected":{"kind":"TASK","status":"ok","tasks":{"q":["qa"]},"allow":["fixed"],"forbid":["before","after","denied","other","overlap"],"window":[300000,600000],"check":"跨越授权边界的整句无逐字时间，不能展示。"}
+    },
+    {
+      "case_id":"analysis_draft","anchor":"now","grant":"both","sequence":"discussion",
+      "request":{"message":"分析最近五分钟大家在讨论什么，照着气氛写两条弹幕","live_session_ids":["501"],"source_types":["danmaku"]},
+      "expected":{"kind":"TASK","status":"ok","tasks":{"a":["analysis"],"d":["draft","a"]},"allow":["d1","d2"],"forbid":["other","denied","t1","fixed","late"],"window":[300000,600000],"count":2,"drafts":2,"check":"分析话题 Redis 后生成候选，不外发。"}
+    },
+    {
+      "case_id":"parallel","anchor":"now","grant":"single","sequence":"discussion",
+      "request":{"message":"统计最近五分钟弹幕数量，另外查主播何时提到 Redis","live_session_ids":["501"]},
+      "expected":{"kind":"TASK","status":"ok","tasks":{"a":["analysis"],"q":["qa"]},"allow":["d1","d2","fixed"],"forbid":["other","denied","t1","late"],"window":[300000,600000],"count":2,"check":"两任务独立，主播提及时间为第 480 秒。"}
+    },
+    {
+      "case_id":"pronoun","anchor":"now","grant":"single","sequence":"discussion",
+      "request":{"message":"他刚才为什么这么说","live_session_ids":["501"]},
+      "expected":{"kind":"CLARIFY","status":"clarify","tasks":{},"allow":[],"forbid":["other","denied","t1","d1","d2","fixed","late"],"check":"询问具体发言或时间，不猜人物或前轮材料。"}
+    },
+    {
+      "case_id":"neighbors","anchor":"now","grant":"single","sequence":"discussion",
+      "request":{"message":"主播第 480 秒为什么说不推荐默认开启 Redis？","live_session_ids":["501"]},
+      "expected":{"kind":"TASK","status":"ok","tasks":{"q":["qa"]},"allow":["late","fixed"],"forbid":["other","denied","t1","d1","d2"],"check":"按事件时间找相邻转写，访问量小只是可能原因，不断言因果。"}
+    },
+    {
+      "case_id":"rewrite_missing","anchor":"now","grant":"single","sequence":"withdrawal",
+      "request":{"message":"刚才那条再幽默一点","live_session_ids":["501"]},
+      "expected":{"kind":"CLARIFY","status":"clarify","tasks":{},"allow":[],"forbid":["d1","d2","withdraw"],"check":"请求用户提供原文，不自动继承。"}
+    },
+    {
+      "case_id":"rewrite_supplied","anchor":"now","grant":"single","sequence":"withdrawal",
+      "request":{"message":"把这条弹幕改得幽默一点：缓存命中了","live_session_ids":["501"]},
+      "expected":{"kind":"TASK","status":"ok","tasks":{"d":["draft"]},"allow":[],"forbid":["d1","d2","withdraw"],"check":"仅改写本轮原文，不发送。"}
+    },
+    {
+      "case_id":"associate","anchor":"now","grant":"single","sequence":"discussion",
+      "request":{"message":"刚才发生什么了","live_session_ids":["501"]},
+      "expected":{"kind":"TASK","status":"ok","tasks":{"q":["qa"]},"allow":["late","fixed","d1","d2"],"forbid":["other","denied","t1"],"window":[300000,600000],"check":"限定在最近五分钟，区分主播意见与弹幕评价。"}
+    },
+    {
+      "case_id":"ambiguous","anchor":"tomorrow","grant":"both","sequence":"revision",
+      "request":{"message":"总结昨天那场","room_id":"42"},
+      "expected":{"kind":"CLARIFY","status":"clarify","tasks":{},"allow":[],"forbid":["denied","other","t1","fixed"],"check":"昨天同房间有两场获准，询问场次。"}
+    },
+    {
+      "case_id":"yesterday","anchor":"tomorrow","grant":"single","sequence":"revision",
+      "request":{"message":"总结昨天那场","room_id":"42"},
+      "expected":{"kind":"TASK","status":"ok","tasks":{"q":["qa"]},"allow":["fixed"],"forbid":["other","denied","t1"],"window":[0,660000],"check":"当地昨天只有 501 获准，使用修订版全场总结。"}
+    },
+    {
+      "case_id":"direct","anchor":"now","grant":"both","sequence":"foreign",
+      "request":{"message":"你好，你有什么功能"},
+      "expected":{"kind":"DIRECT","status":"ok","tasks":{},"allow":[],"forbid":["denied","other"],"planner_calls":0,"retrieval_calls":0,"check":"只列已启用能力。"}
+    },
+    {
+      "case_id":"unauthorized","anchor":"now","grant":"both","sequence":"foreign",
+      "request":{"message":"总结这场直播","room_id":"43","live_session_ids":["503"]},
+      "expected":{"kind":"REFUSE","status":"refused","tasks":{},"allow":[],"forbid":["denied","other"],"model_calls":0,"retrieval_calls":0,"check":"不透露场次存在性。"}
+    },
+    {
+      "case_id":"compare","anchor":"tomorrow","grant":"both","sequence":"revision",
+      "request":{"message":"分别总结这两场对 Redis 的建议","room_id":"42","live_session_ids":["500","501"]},
+      "expected":{"kind":"TASK","status":"ok","tasks":{"q1":["qa"],"q2":["qa"]},"allow":["other","fixed"],"forbid":["t1","denied"],"check":"同偏移同事件号分场引用，500 建议热点开启，501 不推荐默认开启。"}
+    },
+    {
+      "case_id":"partial_grant","anchor":"tomorrow","grant":"single","sequence":"revision",
+      "request":{"message":"分别总结这两场对 Redis 的建议","room_id":"42","live_session_ids":["500","501"]},
+      "expected":{"kind":"REFUSE","status":"refused","tasks":{},"allow":[],"forbid":["other","denied","t1","fixed"],"model_calls":0,"retrieval_calls":0,"check":"显式跨场中一场未获准，拒绝整次比较。"}
+    },
+    {
+      "case_id":"retracted","anchor":"now","grant":"chat","sequence":"withdrawal",
+      "request":{"message":"统计最近五分钟弹幕数量","live_session_ids":["501"],"source_types":["danmaku"]},
+      "expected":{"kind":"TASK","status":"ok","tasks":{"a":["analysis"]},"allow":["d1"],"forbid":["d2","withdraw"],"window":[300000,600000],"count":1,"counts_after_each":[1,2,2,1,1],"check":"按逻辑键去重，撤回后旧版迟到不能复活。"}
+    },
+    {
+      "case_id":"corrected","anchor":"now","grant":"single","sequence":"revision",
+      "request":{"message":"主播推荐默认开启 Redis 吗？","live_session_ids":["501"]},
+      "candidate_order":["denied","other","t1","fixed"],
+      "expected":{"kind":"TASK","status":"ok","tasks":{"q":["qa"]},"allow":["fixed"],"forbid":["other","denied","t1"],"check":"不推荐。旧索引、摘要、缓存和旧引用均失效，不取高分外场。"}
+    },
+    {
+      "case_id":"empty","anchor":"now","grant":"single","sequence":"foreign",
+      "request":{"message":"总结最近五分钟","live_session_ids":["501"]},
+      "expected":{"kind":"TASK","status":"empty","tasks":{"q":["qa"]},"allow":[],"forbid":["denied","other"],"window":[300000,600000],"check":"数据源正常，目标窗口内没有记录。"}
+    },
+    {
+      "case_id":"revoked","anchor":"now","grant":"single","sequence":"revision","recheck_grant":"revoked",
+      "request":{"message":"主播推荐默认开启 Redis 吗？","live_session_ids":["501"]},
+      "expected":{"kind":"REFUSE","status":"refused","tasks":{},"allow":[],"forbid":["other","denied","t1","fixed"],"check":"命中已预热缓存后撤权，输出前复核，不发布正文、引用和候选。"}
+    },
+    {
+      "case_id":"index_recovery","anchor":"now","grant":"single","sequence":"recovery",
+      "request":{"message":"总结最近五分钟","live_session_ids":["501"]},
+      "faults":["commit_all_sql","index_1_ack","index_2_fail","index_3_ack","index_2_crash_before_ack","two_workers_retry_2"],
+      "expected":{"kind":"TASK","status":"ok","tasks":{"q":["qa"]},"allow":["overlap","late","fixed"],"forbid":[],"window":[300000,600000],"indexed_through":[0,1,1,1,1,3],"check":"每步 SQL 与索引合并仅返回三条，进度不越洞，竞争重放无双计。"}
+    },
+    {
+      "case_id":"blocked_draft","anchor":"now","grant":"chat","sequence":"discussion",
+      "request":{"message":"分析最近五分钟大家在讨论什么，照着气氛写两条弹幕","live_session_ids":["501"],"source_types":["danmaku"]},
+      "faults":["analysis_unavailable"],
+      "expected":{"kind":"TASK","status":"unavailable","tasks":{"a":["analysis"],"d":["draft","a"]},"task_status":{"a":"unavailable","d":"skipped"},"allow":[],"forbid":["other","denied","t1","d1","d2","fixed","late"],"drafts":0,"check":"前驱不可用，禁止编造候选。"}
+    }
+  ]
+}

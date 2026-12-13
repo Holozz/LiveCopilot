@@ -13,6 +13,12 @@
   <img alt="React and TypeScript" src="https://img.shields.io/badge/Web-React%20%2B%20TypeScript-149eca?logo=react&logoColor=white">
 
 ---
+## LiveCopilot 直播改造
+
+[架构与当前进度](docs/live-architecture/README.md) · [技术选型与原图](docs/live-architecture/改进与技术选型.md) · [跨仓联调记录](docs/live-acceptance/service-checklist.md)
+
+本分支新增可独立开启的直播问答、弹幕分析和候选生成。下文保留原有客服系统说明。
+
 ## 📷 项目快照
 <p align="center">
   <img src="docs/assets/frontend-snapshot.webp" alt="Adaptive RAG Web 工作台：多条件退货提问，回答附带三条政策来源引用" width="900">

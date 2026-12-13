@@ -1,0 +1,77 @@
+{
+  "method": "GET",
+  "path": "/internal/copilot/v1/sessions/501/messages",
+  "query": {
+    "roomId": "42",
+    "afterId": "0",
+    "limit": 1
+  },
+  "ok": {
+    "success": true,
+    "data": {
+      "items": [
+        {
+          "room_id": "42",
+          "live_session_id": "501",
+          "message_id": "9001",
+          "created_at_utc": "2026-12-12T10:05:00.123Z",
+          "text": "Redis!"
+        }
+      ],
+      "next_after_id": "9001",
+      "has_more": true,
+      "coverage": "partial"
+    },
+    "code": "OK",
+    "message": "success",
+    "traceId": "sample-01",
+    "timestamp": "2026-12-12T10:10:00.000Z"
+  },
+  "last": {
+    "success": true,
+    "data": {
+      "items": [
+        {
+          "room_id": "42",
+          "live_session_id": "501",
+          "message_id": "9002",
+          "created_at_utc": "2026-12-12T10:05:00.123Z",
+          "text": "Redis!"
+        }
+      ],
+      "next_after_id": "9002",
+      "has_more": false,
+      "coverage": "partial"
+    },
+    "code": "OK",
+    "message": "success",
+    "traceId": "sample-01",
+    "timestamp": "2026-12-12T10:10:00.000Z"
+  },
+  "empty": {
+    "success": true,
+    "data": {
+      "items": [],
+      "next_after_id": "9002",
+      "has_more": false,
+      "coverage": "partial"
+    },
+    "code": "OK",
+    "message": "success",
+    "traceId": "sample-01",
+    "timestamp": "2026-12-12T10:10:00.000Z"
+  },
+  "invalid_query": {
+    "roomId": "42",
+    "afterId": "0",
+    "limit": 101
+  },
+  "forbidden": {
+    "success": false,
+    "data": null,
+    "code": "FORBIDDEN",
+    "message": "forbidden",
+    "traceId": "sample-01",
+    "timestamp": "2026-12-12T10:10:00.000Z"
+  }
+}

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from typing import TYPE_CHECKING
 
 from app.config.settings import Settings
 from app.infra.rate_limit import InMemoryRateLimiter, RedisRateLimiter
@@ -23,6 +24,9 @@ from app.retrieval.vector import VectorRetriever
 from app.services.chat_service import ChatService
 from app.services.seed import seed_demo_data
 from app.tools.factory import build_tool_registry
+
+if TYPE_CHECKING:
+    from app.live.runtime import LiveRuntime
 
 logger = logging.getLogger(__name__)
 
@@ -47,8 +51,11 @@ class AppContainer:
         self.retriever = retriever
         self.redis = redis
         self.vector_store = vector_store
+        self.live: LiveRuntime | None = None
 
     async def aclose(self) -> None:
+        if self.live is not None:
+            await self.live.aclose()
         closer = getattr(self.llm, "aclose", None)
         if closer:
             await closer()
@@ -138,7 +145,7 @@ async def build_container(settings: Settings, seed: bool = False) -> AppContaine
         settings.local_embedding_configured,
         settings.cross_encoder_configured,
     )
-    return AppContainer(
+    container = AppContainer(
         settings=settings,
         llm=llm,
         chat_service=chat_service,
@@ -148,3 +155,13 @@ async def build_container(settings: Settings, seed: bool = False) -> AppContaine
         redis=redis,
         vector_store=store,
     )
+    if settings.live_enabled:
+        from app.live.runtime import LiveRuntime
+
+        container.live = LiveRuntime(settings, llm, rate_limiter)
+        try:
+            await container.live.start(engine)
+        except BaseException:
+            await container.aclose()
+            raise
+    return container

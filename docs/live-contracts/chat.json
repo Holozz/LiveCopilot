@@ -1,0 +1,67 @@
+{
+  "method": "POST",
+  "path": "/api/v1/live/chat",
+  "request": {
+    "message": "你好，你有什么功能？",
+    "room_id": "42",
+    "live_session_ids": [
+      "501"
+    ],
+    "source_types": [
+      "danmaku"
+    ],
+    "timezone": "Asia/Shanghai"
+  },
+  "ok": {
+    "trace_id": "sample-01",
+    "conversation_id": null,
+    "kind": "DIRECT",
+    "status": "ok",
+    "answer": "我可以分析已授权场次的弹幕。",
+    "results": [],
+    "citations": [],
+    "missing_fields": [],
+    "warnings": [],
+    "error_code": null,
+    "usage": {
+      "tool_calls": 0,
+      "model_calls": 0,
+      "tokens": 0,
+      "estimated": false,
+      "physical_calls": null
+    },
+    "elapsed_ms": 5
+  },
+  "refused": {
+    "trace_id": "sample-01",
+    "conversation_id": null,
+    "kind": "REFUSE",
+    "status": "refused",
+    "answer": "无权访问请求的内容。",
+    "results": [],
+    "citations": [],
+    "missing_fields": [],
+    "warnings": [],
+    "error_code": "forbidden",
+    "usage": {
+      "tool_calls": 0,
+      "model_calls": 0,
+      "tokens": 0,
+      "estimated": false,
+      "physical_calls": null
+    },
+    "elapsed_ms": 5
+  },
+  "invalid_request": {
+    "message": "你好，你有什么功能？",
+    "room_id": "42",
+    "live_session_ids": [
+      "501"
+    ],
+    "source_types": [
+      "danmaku"
+    ],
+    "timezone": "Asia/Shanghai",
+    "principal_id": "17"
+  }
+}
