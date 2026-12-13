@@ -138,6 +138,8 @@ async def test_time_lookup_rejects_partial_term_and_keeps_danmaku_attribution(st
 
 async def test_reason_uses_adjacent_event_without_asserting_causality(store):
     await seed(store)
+    await store.append(event("4", 355000, "另一个主题"))
+    await store.append(event("5", 525000, "另一个主题的后续"))
     delegate = LiveRetrieval(store, clock=Clock().now)
     retrieval = AsyncMock()
     retrieval.search.side_effect = delegate.search
@@ -150,9 +152,11 @@ async def test_reason_uses_adjacent_event_without_asserting_causality(store):
     calls = [args[1] for args, kwargs in retrieval.search.await_args_list]
     assert [call.operation for call in calls] == ["range", "neighbors"]
     assert calls[0].targets[0].from_ms == 480000
+    assert (calls[1].targets[0].from_ms, calls[1].targets[0].to_ms) == (460000, 501200)
 
 
-async def test_model_uses_verified_anchor_to_inspect_another_source(store):
+@pytest.mark.parametrize("tool_limit", [2, 3])
+async def test_cross_source_lookup_preserves_anchor_context_under_budget(store, tool_limit):
     await seed(store)
     await store.append(event("4", 481000, "大家在追问成本。", target=DANMAKU))
     retrieval = AsyncMock()
@@ -165,20 +169,21 @@ async def test_model_uses_verified_anchor_to_inspect_another_source(store):
         return LLMResponse(json.dumps({"operation": "around", "target": 0, "anchor": anchor}))
 
     llm.generate.side_effect = response
-    budget = SharedBudget(BudgetLimits(models=2, tools=2))
+    budget = SharedBudget(BudgetLimits(models=2, tools=tool_limit))
     result = await run(
         store, "为什么不推荐默认开启 Redis？", llm=llm, retrieval=retrieval, budget=budget
     )
-    first, second = [call.args[1] for call in retrieval.search.await_args_list]
+    first, second, third = [call.args[1] for call in retrieval.search.await_args_list]
     assert first.operation == "hybrid"
-    assert second.operation == "range" and len(second.targets) == 1
-    window = second.targets[0]
+    assert second.operation == "neighbors" and second.targets[0].source_type == "transcript"
+    assert third.operation == "range" and len(third.targets) == 1
+    window = third.targets[0]
     assert window.source_type == "danmaku" and window.from_ms == 460000 and window.to_ms == 500001
-    assert {(c.source_type, c.event_id) for c in result.evidence_refs} >= {
-        ("transcript", "2"),
-        ("danmaku", "4"),
-    }
-    assert budget.usage().model_calls == 1 and budget.usage().tool_calls == 2
+    refs = {(c.source_type, c.event_id) for c in result.evidence_refs}
+    assert refs >= {("transcript", "1"), ("transcript", "2")}
+    assert (("danmaku", "4") in refs) == (tool_limit == 3)
+    assert ("budget_exhausted" in result.warnings) == (tool_limit == 2)
+    assert budget.usage().model_calls == 1 and budget.usage().tool_calls == tool_limit
 
 
 async def test_empty_ranked_observation_can_use_model_rewrite(store):
@@ -223,7 +228,8 @@ async def test_untrusted_plan_or_no_model_budget_keeps_authorized_fallback(store
     )
     calls = [call.args[1] for call in retrieval.search.await_args_list]
     assert [spec.operation for spec in calls] == ["hybrid", "neighbors"]
-    assert all(spec.targets == (TRANSCRIPT,) for spec in calls)
+    assert calls[0].targets == (TRANSCRIPT,)
+    assert calls[1].targets == (TRANSCRIPT.model_copy(update={"from_ms": 460000, "to_ms": 501200}),)
     assert {c.event_id for c in result.evidence_refs} == {"1", "2"}
     assert llm.generate.await_count == int(budget_available)
 

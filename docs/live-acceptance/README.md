@@ -1,5 +1,7 @@
 # LiveCopilot 第四批离线验收
 
+直播问答第一轮与第二轮的结果见[问答回放对照](question-replay.md)。
+
 2026-12-13 验收基线为 `6cf0035`。StreamHub 适配基线为本地分支 `feature/livecopilot-integration` 的 `27785e7`。以下回放使用测试数据库和合成事件。
 
 | 场景 | 验收结果 | 证据 |
