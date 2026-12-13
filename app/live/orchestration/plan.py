@@ -50,6 +50,13 @@ def template(
             )
         )
 
+    if ctx.draft_source or ctx.qa_subject:
+        if ctx.draft_source:
+            add("d", "draft")
+        else:
+            add("q", "qa")
+        return TaskPlan(tasks=tuple(tasks))
+
     if use_analysis:
         add("a", "analysis")
     if use_qa:

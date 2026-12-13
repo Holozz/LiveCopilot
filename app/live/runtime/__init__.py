@@ -5,6 +5,7 @@ import logging
 from contextlib import AsyncExitStack
 
 import httpx
+from redis.asyncio import Redis
 from sqlalchemy import inspect
 from sqlalchemy.ext.asyncio import AsyncEngine
 
@@ -13,10 +14,12 @@ from app.infra.rate_limit import RateLimiter
 from app.live.analysis import AnalysisHandler
 from app.live.cache import CachedIndex, MemoryIndexCache
 from app.live.context import LiveContextProvider
+from app.live.context.redis_memory import RedisConversationStore
 from app.live.contracts import Capability, Handler, Index
 from app.live.index import QdrantIndex
 from app.live.indexing import IndexConsumer
 from app.live.orchestration import LiveGraph
+from app.live.orchestration.budget import BudgetLimits
 from app.live.retrieval import LiveRetrieval
 from app.live.storage import SqlEventStore, metadata
 from app.providers.base import EmbeddingProvider, LLMProvider
@@ -31,7 +34,14 @@ logger = logging.getLogger(__name__)
 
 
 class LiveRuntime:
-    def __init__(self, settings: Settings, llm: LLMProvider, limiter: RateLimiter) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        llm: LLMProvider,
+        limiter: RateLimiter,
+        *,
+        redis: Redis | None = None,
+    ) -> None:
         self.settings = settings
         self.llm = llm
         self._resources = AsyncExitStack()
@@ -41,7 +51,11 @@ class LiveRuntime:
         self.handlers: dict[Capability, Handler] = {}
         self.store: SqlEventStore | None = None
         self.service = LiveService(
-            LiveContextProvider(self.streamhub.fetch_scope), LiveGraph(llm), self.handlers, limiter
+            LiveContextProvider(self.streamhub.fetch_scope),
+            LiveGraph(llm, BudgetLimits(model_context_tokens=settings.live_model_context_tokens)),
+            self.handlers,
+            limiter,
+            memory=RedisConversationStore(redis) if redis is not None else None,
         )
 
     async def start(self, engine: AsyncEngine) -> None:

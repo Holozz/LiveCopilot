@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     live_summaries_enabled: bool = False
     live_history_cache_enabled: bool = False
     live_drafts_enabled: bool = False
+    live_model_context_tokens: int | None = Field(default=None, gt=0)
     live_index_version: str = ""
     live_qdrant_url: str = ""
     live_worker_enabled: bool = False

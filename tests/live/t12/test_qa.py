@@ -359,3 +359,36 @@ async def test_unexplained_laughter_keeps_only_observed_context(store):
     assert "观众弹幕" in result.typed_output.text
     assert "不足以确认原因" in result.typed_output.text
     llm.generate.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    "limits", [BudgetLimits(tokens=2000), BudgetLimits(model_context_tokens=1488)]
+)
+async def test_composition_keeps_whole_evidence_within_available_budget(store, limits):
+    await store.append_page(
+        TRANSCRIPT,
+        (
+            event("1", 474000, "不推荐默认开启 Redis。"),
+            event("2", 480000, "长转写内容" * 120),
+        ),
+        "2",
+        complete=True,
+    )
+    llm = AsyncMock()
+
+    async def generate(messages, **kwargs):
+        payload = json.loads(messages[-1]["content"])
+        evidence = payload["evidence"]
+        assert [row["text"] for row in evidence.values()] == ["不推荐默认开启 Redis。"]
+        if "claims" in payload:
+            return LLMResponse('{"supported":true}')
+        return LLMResponse(
+            json.dumps(
+                {"claims": [{"text": "不推荐默认开启 Redis。", "evidence_ids": list(evidence)}]}
+            )
+        )
+
+    llm.generate.side_effect = generate
+    result = await run(store, "总结主播发言", llm=llm, budget=SharedBudget(limits))
+    assert llm.generate.await_count == 2
+    assert [ref.event_id for ref in result.evidence_refs] == ["1"]

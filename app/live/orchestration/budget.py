@@ -17,12 +17,15 @@ class BudgetLimits:
     tools: int = 6
     tokens: int = 16384
     final_tokens: int = 512
+    model_context_tokens: int | None = None
 
     def __post_init__(self) -> None:
         if min(self.max_tasks, self.concurrency, self.timeout_seconds) <= 0:
             raise ValueError("expected positive task limits and deadline")
         if min(self.tools, self.models, self.tokens, self.final_tokens) < 0:
             raise ValueError("negative budget")
+        if self.model_context_tokens is not None and self.model_context_tokens <= 0:
+            raise ValueError("expected positive model context limit")
 
 
 class SharedBudget:
@@ -40,14 +43,27 @@ class SharedBudget:
     def remaining_seconds(self) -> float:
         return max(0, self.limits.timeout_seconds - (self.clock() - self.started))
 
+    def _remaining_tokens(self, *, final: bool) -> int:
+        reserved = 0 if final else self.limits.final_tokens
+        return self.limits.tokens - self._tokens - reserved
+
+    def model_tokens_available(self, *, final: bool = False) -> int:
+        remaining = self._remaining_tokens(final=final)
+        limit = self.limits.model_context_tokens
+        return remaining if limit is None else min(remaining, limit)
+
     async def reserve(
         self, kind: Literal["model", "tool"], tokens: int = 0, *, final: bool = False
     ) -> int | None:
         if tokens < 0 or not self.remaining_seconds():
             return None
         reserve_final = not final and self.limits.final_tokens > 0
-        remaining_tokens = self.limits.tokens - self._tokens
-        if tokens > remaining_tokens - (self.limits.final_tokens if reserve_final else 0):
+        available = (
+            self.model_tokens_available(final=final)
+            if kind == "model"
+            else self._remaining_tokens(final=final)
+        )
+        if tokens > available:
             return None
         if kind == "model":
             if self._models >= self.limits.models - int(reserve_final):

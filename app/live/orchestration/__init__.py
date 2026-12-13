@@ -287,7 +287,13 @@ class LiveGraph:
                 word in request.message for word in ("然后", "接着", "另外", "顺便", "同时", "再帮")
             )
         )
-        if isinstance(self.llm, OfflineLLMProvider) or not state["handlers"] or not compound:
+        if (
+            ctx.draft_source
+            or ctx.qa_subject
+            or isinstance(self.llm, OfflineLLMProvider)
+            or not state["handlers"]
+            or not compound
+        ):
             return {"plan": plan, "required_plan": plan}
         budget = state["budget"]
         spec = {t.task_id: t.capability for t in plan.tasks}

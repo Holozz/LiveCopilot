@@ -95,6 +95,30 @@ async def test_inline_rewrite_and_missing_material_are_separate():
     assert "缓存" in result.typed_output.candidates[0].text
 
 
+async def test_budget_keeps_rewrite_material_and_required_context():
+    llm = model(["Redis 缓存命中，数据库终于能喘气了！"])
+    handler = DraftHandler(llm, clock=Clock().now)
+    task = request(
+        "把这条弹幕改得幽默一点：缓存命中了",
+        style="不要表情",
+        count=1,
+        inputs=(InputRef(task_id="a", field="topics"), InputRef(task_id="a", field="sentiment")),
+    )
+    inputs = (TaskInput(task_id="a", topics=("Redis", "详细背景" * 80), sentiment="活跃"),)
+
+    result = await handler(task, CONTEXT, inputs, run_budget(model_context_tokens=1750))
+    assert result.status == "ok"
+    messages = llm.generate.await_args.args[0]
+    payload = json.loads(messages[-1]["content"])
+    assert payload["instruction"] == "把这条弹幕改得幽默一点"
+    assert payload["source"] == "缓存命中了" and payload["style"] == "不要表情"
+    assert payload["topics"] == ["Redis"] and payload["sentiment"] == ["活跃"]
+
+    result = await handler(task, CONTEXT, inputs, run_budget(model_context_tokens=1000))
+    assert result.error_code == "budget_exhausted"
+    assert llm.generate.await_count == 1
+
+
 async def test_repair_merges_safe_candidates_instead_of_replacing_them():
     task = request(style="不要表情", inputs=(InputRef(task_id="a", field="topics"),))
     topics = (TaskInput(task_id="a", topics=("Redis",)),)
