@@ -15,9 +15,12 @@ from app.live.contracts import (
     Summary,
     Target,
 )
+from app.retrieval.tokenizer import tokenize
 
-_RULE = "time-segment-extracts-v1"
+_LEGACY_RULE = "time-segment-extracts-v1"
+_RULE = "lexical-topic-extracts-v2"
 _TOPIC_MS = 300_000
+_MIN_TOPIC_MS = 30_000
 _CHUNK_MS = 60_000
 _PAGE_SIZE = 128
 _MAX_PAGES = 64
@@ -86,6 +89,43 @@ def _partition(
         i = j
 
 
+def _topics(
+    target: Target, events: tuple[LiveEvent, ...], *, content_based: bool
+) -> Iterable[tuple[Target, tuple[LiveEvent, ...], bool]]:
+    """Split time buckets on a lexical change confirmed by consecutive records."""
+    for window, rows in _partition(target, events, _TOPIC_MS):
+        if not content_based or len(rows) < 4:
+            yield window, rows, False
+            continue
+        terms = [
+            {term for term in tokenize((row.text or "")[:160]) if len(term) > 1 and term.isalnum()}
+            for row in rows
+        ]
+        start = 0
+        latest_end = rows[0].end_ms
+        previous_boundary = window.from_ms
+        boundaries = [0]
+        for i in range(1, len(rows) - 1):
+            point = rows[i].start_ms
+            if (
+                i - start >= 2
+                and latest_end <= point
+                and previous_boundary + _MIN_TOPIC_MS <= point <= window.to_ms - _MIN_TOPIC_MS
+            ):
+                before = terms[i - 2] & terms[i - 1]
+                after = terms[i] & terms[i + 1]
+                if before and after and terms[i - 1].isdisjoint(terms[i]):
+                    boundaries.append(i)
+                    start = i
+                    previous_boundary = point
+            latest_end = max(latest_end, rows[i].end_ms)
+        end = len(rows)
+        for left, right in zip(boundaries, [*boundaries[1:], end], strict=True):
+            lower = rows[left].start_ms if left else window.from_ms
+            upper = rows[right].start_ms if right < end else window.to_ms
+            yield _slice(window, lower, upper), rows[left:right], len(boundaries) > 1
+
+
 def _representative(events: tuple[LiveEvent, ...], limit: int) -> tuple[LiveEvent, ...]:
     if len(events) <= limit:
         return events
@@ -99,8 +139,13 @@ def _summary(
     coverage: Coverage,
     evidence: tuple[LiveEvent, ...],
     children: tuple[Summary, ...] = (),
+    *,
+    rule: str,
+    lexical_split: bool = False,
 ) -> Summary:
     label = {"chunk": "片段", "topic": "时间段", "session": "场次"}[granularity]
+    if lexical_split:
+        label = "话题段（按词项切分）"
     title = f"{label}摘录 [{target.from_ms}, {target.to_ms}) 毫秒"
     if coverage.missing:
         title += " · 原文覆盖不完整"
@@ -110,7 +155,7 @@ def _summary(
     return Summary(
         target=target,
         granularity=granularity,
-        summary_id=sha256(f"{_RULE}/{granularity}/{target.model_dump_json()}".encode()).hexdigest(),
+        summary_id=sha256(f"{rule}/{granularity}/{target.model_dump_json()}".encode()).hexdigest(),
         text="\n".join((title, *excerpts)),
         input_version=version,
         processed_through=version,
@@ -119,7 +164,7 @@ def _summary(
             EventRef.model_validate(e.model_dump(include=set(EventRef.model_fields)))
             for e in evidence
         ),
-        computation_version=_RULE,
+        computation_version=rule,
         child_ids=tuple(item.summary_id for item in children),
     )
 
@@ -129,17 +174,21 @@ class SummaryBuilder:
         self.store = store
 
     async def refresh(self, scope: AccessScope, target: Target) -> tuple[Summary, ...]:
-        """Publish chunk, time-segment and session levels for a single source."""
+        """Publish chunk, topic and session levels for a single source."""
         if target.ended_at_utc is None:
             raise ValueError("summary requires a closed session")
         if not any(contains_target(grant, target) for grant in scope.ranges):
             raise PermissionError("summary target is outside the granted ranges")
         version = await self.store.version(target)
         existing = await self.store.snapshots(scope, target, version)
+        prior_rules = {item.computation_version for item in existing if isinstance(item, Summary)}
+        # SQL drops all snapshots together when content changes. Reuse existing
+        # legacy generations until then so the reader never sees two trees at once.
+        rule = _LEGACY_RULE if _LEGACY_RULE in prior_rules and _RULE not in prior_rules else _RULE
         summaries = tuple(
             item
             for item in existing
-            if isinstance(item, Summary) and item.computation_version == _RULE
+            if isinstance(item, Summary) and item.computation_version == rule
         )
         root = next(
             (item for item in summaries if item.granularity == "session" and item.target == target),
@@ -188,7 +237,9 @@ class SummaryBuilder:
         # invalidates all snapshots on new revisions, including raced builds.
         output: list[Summary] = []
         segments: list[Summary] = []
-        for segment, source in _partition(target, tuple(events), _TOPIC_MS):
+        for segment, source, lexical_split in _topics(
+            target, tuple(events), content_based=rule != _LEGACY_RULE
+        ):
             children = tuple(
                 _summary(
                     chunk,
@@ -196,6 +247,7 @@ class SummaryBuilder:
                     version.change_seq,
                     coverage_for(chunk),
                     _representative(rows, 3),
+                    rule=rule,
                 )
                 for chunk, rows in _partition(segment, source, _CHUNK_MS)
             )
@@ -207,6 +259,8 @@ class SummaryBuilder:
                 coverage_for(segment),
                 _representative(source, 3),
                 children,
+                rule=rule,
+                lexical_split=lexical_split,
             )
             output.append(topic)
             segments.append(topic)
@@ -218,6 +272,7 @@ class SummaryBuilder:
                 coverage_for(target),
                 _representative(tuple(events), 5),
                 tuple(segments),
+                rule=rule,
             )
         )
         for item in output:
