@@ -1,6 +1,6 @@
 # LiveCopilot 回放与验收
 
-[第一轮直播任务评测](benchmark.md)对比上下文开关，[第二轮检索评测](retrieval.md)对比 BM25、BGE 和混合检索。两轮均提供逐题结果和复现命令。
+[第三轮动态索引评测](dynamic.md)验证双索引迁移和更新频率对数据可见性的影响。[第一轮直播任务评测](benchmark.md)对比上下文开关，[第二轮检索评测](retrieval.md)辅助诊断 BM25、BGE 和混合检索的排序表现。
 
 [本地启动与实操](../local-live.md) · [控制台接入结果](service-checklist.md#streamhub-主播控制台接入验收)
 
