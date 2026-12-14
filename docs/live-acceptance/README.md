@@ -1,5 +1,7 @@
 # LiveCopilot 回放与验收
 
+最新的[直播任务评测](benchmark.md)包含上下文开关对照、逐题结果和复现命令。
+
 [本地启动与实操](../local-live.md) · [控制台接入结果](service-checklist.md#streamhub-主播控制台接入验收)
 
 ## 第四批离线基线
