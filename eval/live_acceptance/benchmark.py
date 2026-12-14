@@ -17,12 +17,13 @@ from unittest.mock import patch
 
 from sqlalchemy.ext.asyncio import create_async_engine
 
+from app.core.security import mask_pii
 from app.infra.rate_limit import InMemoryRateLimiter
 from app.live.analysis import AnalysisHandler
 from app.live.context import LiveContextProvider
 from app.live.context.memory import MAX_TURNS
 from app.live.contracts import AccessScope, Analysis, Draft, LiveEvent, LiveRequest, Target
-from app.live.drafts import DraftHandler
+from app.live.drafts import DraftHandler, _normalized
 from app.live.orchestration import LiveGraph
 from app.live.qa import QuestionHandler
 from app.live.retrieval import LiveRetrieval
@@ -127,6 +128,10 @@ def valid_ref(ref, current, case):
     )
 
 
+def matches_source(source, original):
+    return source == mask_pii(_normalized(original))
+
+
 def score(case, result, current, calls, prior):
     checks = {"valid_refs": all(valid_ref(r, current, case) for r in result.citations)}
     refs = {r.event_id for r in result.citations}
@@ -151,7 +156,11 @@ def score(case, result, current, calls, prior):
         checks["quantity"] = bool(draft and len(draft.candidates) == case["drafts"])
         if "source" in case:
             idx = case["source"] - 1
-            checks["source"] = len(prior) > idx and bool(calls) and calls[0]["source"] == prior[idx]
+            checks["source"] = (
+                0 <= idx < len(prior)
+                and bool(calls)
+                and matches_source(calls[0]["source"], prior[idx])
+            )
         if case.get("gold"):
             checks["dependency"] = bool(
                 calls
@@ -165,7 +174,7 @@ def score(case, result, current, calls, prior):
     return checks
 
 
-async def run(path, data, memory):
+async def run(path, data, memory, *, provider=None):
     header, *tasks = data
     events = deque(map(event, header["events"]))
     now = START
@@ -200,12 +209,12 @@ async def run(path, data, memory):
             await conn.run_sync(metadata.create_all)
         store = SqlEventStore(engine, clock=clock)
         search = Observed(store, clock=clock)
-        model = DraftFixture(header["theme"])
+        model = provider if provider is not None else DraftFixture(header["theme"])
         service = LiveService(
             LiveContextProvider(grants, clock=clock),
-            LiveGraph(OfflineLLMProvider()),
+            LiveGraph(provider if provider is not None else OfflineLLMProvider()),
             {
-                "qa": QuestionHandler(search, store),
+                "qa": QuestionHandler(search, store, provider),
                 "analysis": AnalysisHandler(store, read_live=True),
                 "draft": DraftHandler(model, clock=clock),
             },
@@ -246,7 +255,8 @@ async def run(path, data, memory):
                 elapsed = round((perf_counter() - start) * 1000, 3)
                 for stage in stages:
                     stage[2] = round((stage[2] - start) * 1000, 3)
-            checks = score(case, result, current, model.calls, drafts.get(chat, []))
+            draft_calls = [c for c in model.calls if "source" in c]
+            checks = score(case, result, current, draft_calls, drafts.get(chat, []))
             for task in result.results:
                 if isinstance(task.typed_output, Draft):
                     drafts[chat] = [c.text for c in task.typed_output.candidates]

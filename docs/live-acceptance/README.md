@@ -1,5 +1,7 @@
 # LiveCopilot 回放与验收
 
+[第九、十轮 GLM 任务规划与上下文管理](glm-evaluation.md)比较新问法下的规划表现、追问通过率与实际 Token 消耗。
+
 [第八轮 GLM 真实模型接入与复测](glm.md)记录问答引用、实际 Token、错误归因与修复，以及草稿和模型流式验证。
 
 [七轮评测审查与面试提纲](evaluation-review.md)汇总实验结论、适用范围与未验证项。

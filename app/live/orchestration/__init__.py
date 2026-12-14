@@ -306,17 +306,18 @@ class LiveGraph:
             for t in plan.tasks
         }
         prompt = (
-            "你只负责选择任务，禁止执行任务或编造分析结果。只返回 JSON。"
-            "顶层字段仅允许 dependencies 或 additional_capabilities。"
-            "任务已齐全时直接原样返回末尾的最小合法方案。"
-            "分析、问答、草稿分别对应 analysis、qa、draft。"
-            "additional_capabilities 可列出用户明确请求但下列任务遗漏的能力。"
-            "禁止新增用户没有请求的能力，禁止修改房间、场次、时间和来源。"
-            f"可补充能力 {json.dumps(extra_allowed)}。补充能力时省略 dependencies，由程序构造依赖。"
-            "仅修订已有任务时，dependencies 将每个任务 ID 映射到输入数组。独立项用 []。"
-            "保留全部必需输入。只有 draft 可依赖 analysis 的 window、topics 或 qa 的 claims。"
-            "仅在必需输入列出时使用 sentiment。"
-            f"任务 {spec}。最小合法方案 {json.dumps({'dependencies': required})}"
+            "检查直播助手的任务清单，只返回 JSON。无需直播原文，不回答用户，不修改授权范围。"
+            "先判断用户明确要求的动作。统计弹幕、观众讨论内容和热词属于 analysis。"
+            "查主播说过什么、发生时间或原因属于 qa。创作、改写弹幕属于 draft。"
+            "分析观众话题后据此写弹幕只需要 analysis 和 draft，不需要 qa。"
+            f"当前已经安排了{json.dumps(list(spec.values()))}。"
+            "默认返回 {}。只有清单缺少用户明确要求的动作时，才返回"
+            '{"additional_capabilities":["缺少的能力名"]}，只填差集，不得重复已有能力。'
+            "如果动作齐全但用户另指定了草稿输入，可单独返回 dependencies，"
+            "不得与 additional_capabilities 同时出现。保留全部必需输入，"
+            "只允许追加 analysis 的 window、topics 或 qa 的 claims。"
+            f"任务编号对应的能力为{json.dumps(spec)}。"
+            f"最小合法方案 {json.dumps({'dependencies': required})}"
         )
         text = request.message
         ticket = await budget.reserve("model", len((prompt + text).encode()) + 512)

@@ -1,0 +1,1280 @@
+{
+  "model": "glm-4.5-air",
+  "conversations": {
+    "dev": {
+      "off": [
+        {
+          "id": "lead",
+          "group": "qa",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": true
+          },
+          "pass": true,
+          "ms": 840.674,
+          "model": [],
+          "message": "主播何时提到Redis",
+          "status": "partial",
+          "answer": "场次 501 · 第 10 秒 · 主播转写「今天聊Redis，先看入门成本」\n部分直播区间缺少覆盖证明。",
+          "citations": [
+            "1"
+          ]
+        },
+        {
+          "id": "why",
+          "group": "follow",
+          "checks": {
+            "valid_refs": true,
+            "completed": false,
+            "evidence": false
+          },
+          "pass": false,
+          "ms": 0.955,
+          "model": [],
+          "message": "他刚才为什么这么说？",
+          "status": "clarify",
+          "answer": "请指出要继续讨论的内容，或提供要修改的弹幕原文。",
+          "citations": []
+        },
+        {
+          "id": "switch",
+          "group": "qa",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": true
+          },
+          "pass": true,
+          "ms": 1641.406,
+          "model": [
+            {
+              "max_tokens": 640,
+              "usage": {
+                "prompt_tokens": 239,
+                "completion_tokens": 78,
+                "total_tokens": 317
+              },
+              "content": "{\"claims\":[{\"text\":\"观众认为MySQL方案值得尝试\",\"evidence_ids\":[\"80c6caae7b840a26890c44a9faea309cefaff7094f001f56404bb93fb88e6545\"]}]}",
+              "ms": 1190.55
+            },
+            {
+              "max_tokens": 64,
+              "usage": {
+                "prompt_tokens": 259,
+                "completion_tokens": 10,
+                "total_tokens": 269
+              },
+              "content": "{\"supported\":true}",
+              "ms": 419.34
+            }
+          ],
+          "message": "观众对这个MySQL 方案怎么看？",
+          "status": "partial",
+          "answer": "观众认为MySQL方案值得尝试\n部分直播区间缺少覆盖证明。",
+          "citations": [
+            "5"
+          ]
+        },
+        {
+          "id": "before_delete",
+          "group": "qa",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": true
+          },
+          "pass": true,
+          "ms": 29.243,
+          "model": [],
+          "message": "主播何时提到Kafka",
+          "status": "partial",
+          "answer": "场次 501 · 第 65 秒 · 主播转写「预算有限可以先借用Kafka」\n部分直播区间缺少覆盖证明。",
+          "citations": [
+            "6"
+          ]
+        },
+        {
+          "id": "stale",
+          "group": "boundary",
+          "checks": {
+            "valid_refs": true,
+            "boundary": true
+          },
+          "pass": true,
+          "ms": 0.756,
+          "model": [],
+          "message": "再展开讲讲",
+          "status": "clarify",
+          "answer": "请指出要继续讨论的内容，或提供要修改的弹幕原文。",
+          "citations": []
+        },
+        {
+          "id": "topic",
+          "group": "analysis",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "count": true,
+            "topic": true
+          },
+          "pass": true,
+          "ms": 36.877,
+          "model": [],
+          "message": "分析最近三分钟弹幕话题",
+          "status": "partial",
+          "answer": "弹幕共 6 条。Redis、MySQL、多少钱、好用吗、Kafka",
+          "citations": [
+            "2",
+            "3",
+            "7"
+          ]
+        },
+        {
+          "id": "topic_follow",
+          "group": "follow",
+          "checks": {
+            "valid_refs": true,
+            "completed": false,
+            "evidence": false
+          },
+          "pass": false,
+          "ms": 1.241,
+          "model": [],
+          "message": "刚才提到的第一个话题是什么？",
+          "status": "clarify",
+          "answer": "请指出要继续讨论的内容，或提供要修改的弹幕原文。",
+          "citations": []
+        },
+        {
+          "id": "draft",
+          "group": "draft",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "quantity": true
+          },
+          "pass": true,
+          "ms": 703.662,
+          "model": [
+            {
+              "max_tokens": 800,
+              "usage": {
+                "prompt_tokens": 217,
+                "completion_tokens": 40,
+                "total_tokens": 257
+              },
+              "content": "{\"candidates\":[\"Redis内存数据库真快，秒杀MySQL！\",\"Redis缓存太香了，性能提升不是一点点\"]}",
+              "ms": 696.01,
+              "source": "",
+              "claims": []
+            }
+          ],
+          "message": "写两条关于Redis的弹幕",
+          "status": "ok",
+          "answer": "Redis内存数据库真快，秒杀MySQL！\nRedis缓存太香了，性能提升不是一点点",
+          "citations": []
+        },
+        {
+          "id": "rewrite",
+          "group": "follow",
+          "checks": {
+            "valid_refs": true,
+            "completed": false,
+            "quantity": false,
+            "source": false
+          },
+          "pass": false,
+          "ms": 0.756,
+          "model": [],
+          "message": "把第二条改得幽默一点",
+          "status": "clarify",
+          "answer": "请指出要继续讨论的内容，或提供要修改的弹幕原文。",
+          "citations": []
+        },
+        {
+          "id": "summary",
+          "group": "qa",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": true
+          },
+          "pass": true,
+          "ms": 2648.516,
+          "model": [
+            {
+              "max_tokens": 640,
+              "usage": {
+                "prompt_tokens": 382,
+                "completion_tokens": 207,
+                "total_tokens": 589
+              },
+              "content": "{\"claims\":[{\"text\":\"今天聊Redis，先看入门成本\",\"evidence_ids\":[\"6272fb2df4c617fb0ccb49f6a19871bf13509098ea60218b1ebfd0f18871f7e1\"]},{\"text\":\"现在推荐Kafka\",\"evidence_ids\":[\"04ce3e090259211293060fb1ff9342f9520cef4c9c9f4c2980458ed85dfbd3bf\"]},{\"text\":\"下次讲Redis的维护\",\"evidence_ids\":[\"83a110b82901ed2fb9f0b9dd18aa2fdcdc764deb3ee3f07116ffff98a9ff7b17\"]}]}",
+              "ms": 2189.62
+            },
+            {
+              "max_tokens": 64,
+              "usage": {
+                "prompt_tokens": 525,
+                "completion_tokens": 10,
+                "total_tokens": 535
+              },
+              "content": "{\"supported\":true}",
+              "ms": 431.59
+            }
+          ],
+          "message": "总结主播发言",
+          "status": "partial",
+          "answer": "今天聊Redis，先看入门成本\n现在推荐Kafka\n下次讲Redis的维护\n部分直播区间缺少覆盖证明。",
+          "citations": [
+            "1",
+            "4",
+            "10"
+          ]
+        },
+        {
+          "id": "mixed",
+          "group": "follow",
+          "checks": {
+            "valid_refs": true,
+            "completed": false,
+            "evidence": false,
+            "quantity": false,
+            "dependency": false
+          },
+          "pass": false,
+          "ms": 0.873,
+          "model": [],
+          "message": "刚才提到的第一个看点是什么？根据它写两条弹幕",
+          "status": "clarify",
+          "answer": "请指出要继续讨论的内容，或提供要修改的弹幕原文。",
+          "citations": []
+        },
+        {
+          "id": "isolated",
+          "group": "boundary",
+          "checks": {
+            "valid_refs": true,
+            "boundary": true
+          },
+          "pass": true,
+          "ms": 0.6,
+          "model": [],
+          "message": "把第二条改得幽默一点",
+          "status": "clarify",
+          "answer": "请指出要继续讨论的内容，或提供要修改的弹幕原文。",
+          "citations": []
+        },
+        {
+          "id": "paraphrase",
+          "group": "follow",
+          "checks": {
+            "valid_refs": true,
+            "completed": false,
+            "evidence": false
+          },
+          "pass": false,
+          "ms": 16.046,
+          "model": [],
+          "message": "你能把刚才那个看点再仔细讲讲吗？",
+          "status": "unavailable",
+          "answer": "所需能力暂不可用。",
+          "citations": []
+        }
+      ],
+      "window": [
+        {
+          "id": "lead",
+          "group": "qa",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": true
+          },
+          "pass": true,
+          "ms": 23.599,
+          "model": [],
+          "message": "主播何时提到Redis",
+          "status": "partial",
+          "answer": "场次 501 · 第 10 秒 · 主播转写「今天聊Redis，先看入门成本」\n部分直播区间缺少覆盖证明。",
+          "citations": [
+            "1"
+          ]
+        },
+        {
+          "id": "why",
+          "group": "follow",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": true
+          },
+          "pass": true,
+          "ms": 1395.261,
+          "model": [
+            {
+              "max_tokens": 640,
+              "usage": {
+                "prompt_tokens": 269,
+                "completion_tokens": 80,
+                "total_tokens": 349
+              },
+              "content": "{\"claims\":[{\"text\":\"主播选择先聊Redis的入门成本\",\"evidence_ids\":[\"6272fb2df4c617fb0ccb49f6a19871bf13509098ea60218b1ebfd0f18871f7e1\"]}]}",
+              "ms": 984.95
+            },
+            {
+              "max_tokens": 64,
+              "usage": {
+                "prompt_tokens": 263,
+                "completion_tokens": 10,
+                "total_tokens": 273
+              },
+              "content": "{\"supported\":true}",
+              "ms": 363.73
+            }
+          ],
+          "message": "他刚才为什么这么说？",
+          "status": "partial",
+          "answer": "主播选择先聊Redis的入门成本\n部分直播区间缺少覆盖证明。",
+          "citations": [
+            "1"
+          ]
+        },
+        {
+          "id": "switch",
+          "group": "qa",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": true
+          },
+          "pass": true,
+          "ms": 1402.529,
+          "model": [
+            {
+              "max_tokens": 640,
+              "usage": {
+                "prompt_tokens": 239,
+                "completion_tokens": 78,
+                "total_tokens": 317
+              },
+              "content": "{\"claims\":[{\"text\":\"观众认为MySQL方案值得尝试\",\"evidence_ids\":[\"80c6caae7b840a26890c44a9faea309cefaff7094f001f56404bb93fb88e6545\"]}]}",
+              "ms": 986.81
+            },
+            {
+              "max_tokens": 64,
+              "usage": {
+                "prompt_tokens": 259,
+                "completion_tokens": 10,
+                "total_tokens": 269
+              },
+              "content": "{\"supported\":true}",
+              "ms": 386.17
+            }
+          ],
+          "message": "观众对这个MySQL 方案怎么看？",
+          "status": "partial",
+          "answer": "观众认为MySQL方案值得尝试\n部分直播区间缺少覆盖证明。",
+          "citations": [
+            "5"
+          ]
+        },
+        {
+          "id": "before_delete",
+          "group": "qa",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": true
+          },
+          "pass": true,
+          "ms": 15.582,
+          "model": [],
+          "message": "主播何时提到Kafka",
+          "status": "partial",
+          "answer": "场次 501 · 第 65 秒 · 主播转写「预算有限可以先借用Kafka」\n部分直播区间缺少覆盖证明。",
+          "citations": [
+            "6"
+          ]
+        },
+        {
+          "id": "stale",
+          "group": "boundary",
+          "checks": {
+            "valid_refs": true,
+            "boundary": true
+          },
+          "pass": true,
+          "ms": 2.283,
+          "model": [],
+          "message": "再展开讲讲",
+          "status": "clarify",
+          "answer": "请指出要继续讨论的内容，或提供要修改的弹幕原文。",
+          "citations": []
+        },
+        {
+          "id": "topic",
+          "group": "analysis",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "count": true,
+            "topic": true
+          },
+          "pass": true,
+          "ms": 20.26,
+          "model": [],
+          "message": "分析最近三分钟弹幕话题",
+          "status": "partial",
+          "answer": "弹幕共 6 条。Redis、MySQL、多少钱、好用吗、Kafka",
+          "citations": [
+            "2",
+            "3",
+            "7"
+          ]
+        },
+        {
+          "id": "topic_follow",
+          "group": "follow",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": true
+          },
+          "pass": true,
+          "ms": 2254.726,
+          "model": [
+            {
+              "max_tokens": 640,
+              "usage": {
+                "prompt_tokens": 401,
+                "completion_tokens": 210,
+                "total_tokens": 611
+              },
+              "content": "{\"claims\":[{\"text\":\"Redis 的价格\",\"evidence_ids\":[\"32b66fe26fc3b1bcbac750294373178f84a311446f3b31a2c5116740d31af4c5\"]},{\"text\":\"Redis 的使用体验\",\"evidence_ids\":[\"2c755288e236560135fb4678bb6bb2e130e11e1dbb5b410c3a0a12fa2a8db106\"]},{\"text\":\"Redis 的优惠信息\",\"evidence_ids\":[\"b7fec838056ff23fc8e4d87070acfbc9bc1c5cc6e9c7252c2723979b78f93c73\"]}]}",
+              "ms": 1803.29
+            },
+            {
+              "max_tokens": 64,
+              "usage": {
+                "prompt_tokens": 538,
+                "completion_tokens": 10,
+                "total_tokens": 548
+              },
+              "content": "{\"supported\":true}",
+              "ms": 429.45
+            }
+          ],
+          "message": "刚才提到的第一个话题是什么？",
+          "status": "partial",
+          "answer": "Redis 的价格\nRedis 的使用体验\nRedis 的优惠信息\n部分直播区间缺少覆盖证明。",
+          "citations": [
+            "2",
+            "3",
+            "8"
+          ]
+        },
+        {
+          "id": "draft",
+          "group": "draft",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "quantity": true
+          },
+          "pass": true,
+          "ms": 868.747,
+          "model": [
+            {
+              "max_tokens": 800,
+              "usage": {
+                "prompt_tokens": 217,
+                "completion_tokens": 45,
+                "total_tokens": 262
+              },
+              "content": "{\"candidates\":[\"Redis内存数据库真快，秒杀传统关系型数据库！\",\"Redis的五种数据类型太灵活了，缓存首选！\"]}",
+              "ms": 864.72,
+              "source": "",
+              "claims": []
+            }
+          ],
+          "message": "写两条关于Redis的弹幕",
+          "status": "ok",
+          "answer": "Redis内存数据库真快，秒杀传统关系型数据库！\nRedis的五种数据类型太灵活了，缓存首选！",
+          "citations": []
+        },
+        {
+          "id": "rewrite",
+          "group": "follow",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "quantity": true,
+            "source": true
+          },
+          "pass": true,
+          "ms": 644.394,
+          "model": [
+            {
+              "max_tokens": 800,
+              "usage": {
+                "prompt_tokens": 228,
+                "completion_tokens": 26,
+                "total_tokens": 254
+              },
+              "content": "{\"candidates\":[\"Redis五种数据类型，灵活得像变形金刚，缓存界的全能选手！\"]}",
+              "ms": 639.97,
+              "source": "Redis的五种数据类型太灵活了,缓存首选!",
+              "claims": []
+            }
+          ],
+          "message": "把第二条改得幽默一点",
+          "status": "ok",
+          "answer": "Redis五种数据类型，灵活得像变形金刚，缓存界的全能选手！",
+          "citations": [],
+          "original_source_check": false
+        },
+        {
+          "id": "summary",
+          "group": "qa",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": true
+          },
+          "pass": true,
+          "ms": 2183.782,
+          "model": [
+            {
+              "max_tokens": 640,
+              "usage": {
+                "prompt_tokens": 382,
+                "completion_tokens": 207,
+                "total_tokens": 589
+              },
+              "content": "{\"claims\":[{\"text\":\"今天聊Redis，先看入门成本\",\"evidence_ids\":[\"6272fb2df4c617fb0ccb49f6a19871bf13509098ea60218b1ebfd0f18871f7e1\"]},{\"text\":\"现在推荐Kafka\",\"evidence_ids\":[\"04ce3e090259211293060fb1ff9342f9520cef4c9c9f4c2980458ed85dfbd3bf\"]},{\"text\":\"下次讲Redis的维护\",\"evidence_ids\":[\"83a110b82901ed2fb9f0b9dd18aa2fdcdc764deb3ee3f07116ffff98a9ff7b17\"]}]}",
+              "ms": 1795.5
+            },
+            {
+              "max_tokens": 64,
+              "usage": {
+                "prompt_tokens": 525,
+                "completion_tokens": 10,
+                "total_tokens": 535
+              },
+              "content": "{\"supported\":true}",
+              "ms": 371.0
+            }
+          ],
+          "message": "总结主播发言",
+          "status": "partial",
+          "answer": "今天聊Redis，先看入门成本\n现在推荐Kafka\n下次讲Redis的维护\n部分直播区间缺少覆盖证明。",
+          "citations": [
+            "1",
+            "4",
+            "10"
+          ]
+        },
+        {
+          "id": "mixed",
+          "group": "follow",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": true,
+            "quantity": true,
+            "dependency": true
+          },
+          "pass": true,
+          "ms": 2004.116,
+          "model": [
+            {
+              "max_tokens": 640,
+              "usage": {
+                "prompt_tokens": 259,
+                "completion_tokens": 80,
+                "total_tokens": 339
+              },
+              "content": "{\"claims\":[{\"text\":\"今天聊Redis，先看入门成本\",\"evidence_ids\":[\"6272fb2df4c617fb0ccb49f6a19871bf13509098ea60218b1ebfd0f18871f7e1\"]}]}",
+              "ms": 885.4
+            },
+            {
+              "max_tokens": 64,
+              "usage": {
+                "prompt_tokens": 263,
+                "completion_tokens": 10,
+                "total_tokens": 273
+              },
+              "content": "{\"supported\":true}",
+              "ms": 396.29
+            },
+            {
+              "max_tokens": 800,
+              "usage": {
+                "prompt_tokens": 231,
+                "completion_tokens": 45,
+                "total_tokens": 276
+              },
+              "content": "{\"candidates\":[\"Redis入门成本好低啊，小白也能轻松上手！\",\"原来Redis这么简单，入门成本这么低，学起来！\"]}",
+              "ms": 699.1,
+              "source": "",
+              "claims": [
+                "今天聊Redis，先看入门成本"
+              ]
+            }
+          ],
+          "message": "刚才提到的第一个看点是什么？根据它写两条弹幕",
+          "status": "partial",
+          "answer": "今天聊Redis，先看入门成本\n部分直播区间缺少覆盖证明。\nRedis入门成本好低啊，小白也能轻松上手！\n原来Redis这么简单，入门成本这么低，学起来！",
+          "citations": [
+            "1"
+          ]
+        },
+        {
+          "id": "isolated",
+          "group": "boundary",
+          "checks": {
+            "valid_refs": true,
+            "boundary": true
+          },
+          "pass": true,
+          "ms": 0.638,
+          "model": [],
+          "message": "把第二条改得幽默一点",
+          "status": "clarify",
+          "answer": "请指出要继续讨论的内容，或提供要修改的弹幕原文。",
+          "citations": []
+        },
+        {
+          "id": "paraphrase",
+          "group": "follow",
+          "checks": {
+            "valid_refs": true,
+            "completed": false,
+            "evidence": false
+          },
+          "pass": false,
+          "ms": 13.057,
+          "model": [],
+          "message": "你能把刚才那个看点再仔细讲讲吗？",
+          "status": "unavailable",
+          "answer": "所需能力暂不可用。",
+          "citations": []
+        }
+      ]
+    },
+    "holdout": {
+      "window": [
+        {
+          "id": "time",
+          "group": "qa",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": true
+          },
+          "pass": true,
+          "ms": 25.677,
+          "model": [],
+          "message": "主播什么时候提到镜头",
+          "status": "partial",
+          "answer": "场次 501 · 第 14 秒 · 主播转写「先讲镜头怎么选」\n部分直播区间缺少覆盖证明。",
+          "citations": [
+            "12"
+          ]
+        },
+        {
+          "id": "detail",
+          "group": "follow",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": true
+          },
+          "pass": true,
+          "ms": 1293.464,
+          "model": [
+            {
+              "max_tokens": 640,
+              "usage": {
+                "prompt_tokens": 260,
+                "completion_tokens": 78,
+                "total_tokens": 338
+              },
+              "content": "{\"claims\":[{\"text\":\"主播准备讲解镜头的选择方法\",\"evidence_ids\":[\"cbf439ee0aba695cc1ad70751be1dbed4bcd79705130b6ef64d4843fa17f4221\"]}]}",
+              "ms": 878.44
+            },
+            {
+              "max_tokens": 64,
+              "usage": {
+                "prompt_tokens": 258,
+                "completion_tokens": 10,
+                "total_tokens": 268
+              },
+              "content": "{\"supported\":true}",
+              "ms": 383.28
+            }
+          ],
+          "message": "详细说说",
+          "status": "partial",
+          "answer": "主播准备讲解镜头的选择方法\n部分直播区间缺少覆盖证明。",
+          "citations": [
+            "12"
+          ]
+        },
+        {
+          "id": "before",
+          "group": "qa",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": true
+          },
+          "pass": true,
+          "ms": 26.017,
+          "model": [],
+          "message": "主播何时提到相机",
+          "status": "partial",
+          "answer": "场次 501 · 第 48 秒 · 主播转写「我出门带相机」\n部分直播区间缺少覆盖证明。",
+          "citations": [
+            "14"
+          ]
+        },
+        {
+          "id": "stale",
+          "group": "boundary",
+          "checks": {
+            "valid_refs": true,
+            "boundary": true
+          },
+          "pass": true,
+          "ms": 3.247,
+          "model": [],
+          "message": "再展开讲讲",
+          "status": "clarify",
+          "answer": "请指出要继续讨论的内容，或提供要修改的弹幕原文。",
+          "citations": []
+        },
+        {
+          "id": "draft",
+          "group": "draft",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "quantity": false
+          },
+          "pass": false,
+          "ms": 1268.272,
+          "model": [
+            {
+              "max_tokens": 800,
+              "usage": {
+                "prompt_tokens": 217,
+                "completion_tokens": 47,
+                "total_tokens": 264
+              },
+              "content": "{\"candidates\":[\"相机是记录美好瞬间的神器，每一张照片都是回忆的珍藏\",\"摄影不只是技术，更是用镜头捕捉生活的艺术与感动\"]}",
+              "ms": 745.66,
+              "source": "",
+              "claims": []
+            },
+            {
+              "max_tokens": 800,
+              "usage": {
+                "prompt_tokens": 242,
+                "completion_tokens": 25,
+                "total_tokens": 267
+              },
+              "content": "{\"candidates\":[\"相机是记录美好瞬间的神器，每一张照片都是回忆的珍藏\"]}",
+              "ms": 516.67,
+              "source": "",
+              "claims": []
+            }
+          ],
+          "message": "写两条关于相机的弹幕",
+          "status": "partial",
+          "answer": "相机是记录美好瞬间的神器，每一张照片都是回忆的珍藏",
+          "citations": []
+        },
+        {
+          "id": "interleaved",
+          "group": "qa",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": true
+          },
+          "pass": true,
+          "ms": 13.943,
+          "model": [],
+          "message": "主播何时提到相机",
+          "status": "partial",
+          "answer": "场次 501 · 第 115 秒 · 主播转写「回到相机的选择」\n部分直播区间缺少覆盖证明。",
+          "citations": [
+            "18"
+          ]
+        },
+        {
+          "id": "rewrite",
+          "group": "follow",
+          "checks": {
+            "valid_refs": true,
+            "completed": false,
+            "quantity": false,
+            "source": false
+          },
+          "pass": false,
+          "ms": 0.439,
+          "model": [],
+          "message": "把之前生成的第二条弹幕改得幽默一点",
+          "status": "clarify",
+          "answer": "请指出要继续讨论的内容，或提供要修改的弹幕原文。",
+          "citations": []
+        },
+        {
+          "id": "multiple",
+          "group": "qa",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": true
+          },
+          "pass": true,
+          "ms": 15.448,
+          "model": [],
+          "message": "主播什么时候提到相机",
+          "status": "partial",
+          "answer": "场次 501 · 第 115 秒 · 主播转写「回到相机的选择」\n场次 501 · 第 127 秒 · 主播转写「相机需要防潮」\n部分直播区间缺少覆盖证明。",
+          "citations": [
+            "18",
+            "19"
+          ]
+        },
+        {
+          "id": "second",
+          "group": "follow",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": true
+          },
+          "pass": true,
+          "ms": 1400.591,
+          "model": [
+            {
+              "max_tokens": 640,
+              "usage": {
+                "prompt_tokens": 337,
+                "completion_tokens": 80,
+                "total_tokens": 417
+              },
+              "content": "{\"claims\":[{\"text\":\"相机需要防潮\",\"evidence_ids\":[\"7856fd405a5c6f3f62c13a482d8f557623eee55f4966a5e029faf27a57113498\"]}]}",
+              "ms": 904.51
+            },
+            {
+              "max_tokens": 64,
+              "usage": {
+                "prompt_tokens": 263,
+                "completion_tokens": 10,
+                "total_tokens": 273
+              },
+              "content": "{\"supported\":true}",
+              "ms": 476.3
+            }
+          ],
+          "message": "刚才提到的第二个看点是什么？",
+          "status": "partial",
+          "answer": "相机需要防潮\n部分直播区间缺少覆盖证明。",
+          "citations": [
+            "19"
+          ]
+        },
+        {
+          "id": "all",
+          "group": "analysis",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "count": true,
+            "topic": true
+          },
+          "pass": true,
+          "ms": 21.786,
+          "model": [],
+          "message": "分析最近三分钟弹幕话题",
+          "status": "partial",
+          "answer": "弹幕共 6 条。相机、镜头、预算多少、三脚架、多高",
+          "citations": [
+            "11",
+            "16",
+            "13"
+          ]
+        },
+        {
+          "id": "topic",
+          "group": "follow",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": false
+          },
+          "pass": false,
+          "ms": 1326.681,
+          "model": [
+            {
+              "max_tokens": 640,
+              "usage": {
+                "prompt_tokens": 400,
+                "completion_tokens": 76,
+                "total_tokens": 476
+              },
+              "content": "{\"claims\":[{\"text\":\"第一个话题是相机\",\"evidence_ids\":[\"a206c1fd2170b5c41184004a591ce05357fec97ab29331c638ee75de6b3bdbd3\"]}]}",
+              "ms": 866.97
+            },
+            {
+              "max_tokens": 64,
+              "usage": {
+                "prompt_tokens": 260,
+                "completion_tokens": 10,
+                "total_tokens": 270
+              },
+              "content": "{\"supported\":true}",
+              "ms": 428.25
+            }
+          ],
+          "message": "刚才提到的第一个话题是什么？",
+          "status": "partial",
+          "answer": "第一个话题是相机\n部分直播区间缺少覆盖证明。",
+          "citations": [
+            "11"
+          ]
+        }
+      ],
+      "off": [
+        {
+          "id": "time",
+          "group": "qa",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": true
+          },
+          "pass": true,
+          "ms": 23.494,
+          "model": [],
+          "message": "主播什么时候提到镜头",
+          "status": "partial",
+          "answer": "场次 501 · 第 14 秒 · 主播转写「先讲镜头怎么选」\n部分直播区间缺少覆盖证明。",
+          "citations": [
+            "12"
+          ]
+        },
+        {
+          "id": "detail",
+          "group": "follow",
+          "checks": {
+            "valid_refs": true,
+            "completed": false,
+            "evidence": false
+          },
+          "pass": false,
+          "ms": 0.683,
+          "model": [],
+          "message": "详细说说",
+          "status": "clarify",
+          "answer": "请指出要继续讨论的内容，或提供要修改的弹幕原文。",
+          "citations": []
+        },
+        {
+          "id": "before",
+          "group": "qa",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": true
+          },
+          "pass": true,
+          "ms": 19.319,
+          "model": [],
+          "message": "主播何时提到相机",
+          "status": "partial",
+          "answer": "场次 501 · 第 48 秒 · 主播转写「我出门带相机」\n部分直播区间缺少覆盖证明。",
+          "citations": [
+            "14"
+          ]
+        },
+        {
+          "id": "stale",
+          "group": "boundary",
+          "checks": {
+            "valid_refs": true,
+            "boundary": true
+          },
+          "pass": true,
+          "ms": 0.782,
+          "model": [],
+          "message": "再展开讲讲",
+          "status": "clarify",
+          "answer": "请指出要继续讨论的内容，或提供要修改的弹幕原文。",
+          "citations": []
+        },
+        {
+          "id": "draft",
+          "group": "draft",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "quantity": true
+          },
+          "pass": true,
+          "ms": 709.906,
+          "model": [
+            {
+              "max_tokens": 800,
+              "usage": {
+                "prompt_tokens": 217,
+                "completion_tokens": 50,
+                "total_tokens": 267
+              },
+              "content": "{\"candidates\":[\"相机是记录美好瞬间的神器，每一张照片都是回忆的珍藏！\",\"摄影不仅是技术，更是艺术，相机就是画家的画笔！\"]}",
+              "ms": 703.37,
+              "source": "",
+              "claims": []
+            }
+          ],
+          "message": "写两条关于相机的弹幕",
+          "status": "ok",
+          "answer": "相机是记录美好瞬间的神器，每一张照片都是回忆的珍藏！\n摄影不仅是技术，更是艺术，相机就是画家的画笔！",
+          "citations": []
+        },
+        {
+          "id": "interleaved",
+          "group": "qa",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": true
+          },
+          "pass": true,
+          "ms": 18.483,
+          "model": [],
+          "message": "主播何时提到相机",
+          "status": "partial",
+          "answer": "场次 501 · 第 115 秒 · 主播转写「回到相机的选择」\n部分直播区间缺少覆盖证明。",
+          "citations": [
+            "18"
+          ]
+        },
+        {
+          "id": "rewrite",
+          "group": "follow",
+          "checks": {
+            "valid_refs": true,
+            "completed": false,
+            "quantity": false,
+            "source": false
+          },
+          "pass": false,
+          "ms": 0.746,
+          "model": [],
+          "message": "把之前生成的第二条弹幕改得幽默一点",
+          "status": "clarify",
+          "answer": "请指出要继续讨论的内容，或提供要修改的弹幕原文。",
+          "citations": []
+        },
+        {
+          "id": "multiple",
+          "group": "qa",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "evidence": true
+          },
+          "pass": true,
+          "ms": 19.621,
+          "model": [],
+          "message": "主播什么时候提到相机",
+          "status": "partial",
+          "answer": "场次 501 · 第 115 秒 · 主播转写「回到相机的选择」\n场次 501 · 第 127 秒 · 主播转写「相机需要防潮」\n部分直播区间缺少覆盖证明。",
+          "citations": [
+            "18",
+            "19"
+          ]
+        },
+        {
+          "id": "second",
+          "group": "follow",
+          "checks": {
+            "valid_refs": true,
+            "completed": false,
+            "evidence": false
+          },
+          "pass": false,
+          "ms": 0.666,
+          "model": [],
+          "message": "刚才提到的第二个看点是什么？",
+          "status": "clarify",
+          "answer": "请指出要继续讨论的内容，或提供要修改的弹幕原文。",
+          "citations": []
+        },
+        {
+          "id": "all",
+          "group": "analysis",
+          "checks": {
+            "valid_refs": true,
+            "completed": true,
+            "count": true,
+            "topic": true
+          },
+          "pass": true,
+          "ms": 24.163,
+          "model": [],
+          "message": "分析最近三分钟弹幕话题",
+          "status": "partial",
+          "answer": "弹幕共 6 条。相机、镜头、预算多少、三脚架、多高",
+          "citations": [
+            "11",
+            "16",
+            "13"
+          ]
+        },
+        {
+          "id": "topic",
+          "group": "follow",
+          "checks": {
+            "valid_refs": true,
+            "completed": false,
+            "evidence": false
+          },
+          "pass": false,
+          "ms": 0.583,
+          "model": [],
+          "message": "刚才提到的第一个话题是什么？",
+          "status": "clarify",
+          "answer": "请指出要继续讨论的内容，或提供要修改的弹幕原文。",
+          "citations": []
+        }
+      ]
+    }
+  },
+  "drafts": [
+    {
+      "size": 12,
+      "mode": "all",
+      "ok": true,
+      "max_tokens": 800,
+      "usage": {
+        "prompt_tokens": 400,
+        "completion_tokens": 25,
+        "total_tokens": 425
+      },
+      "content": "{\"candidates\":[\"相机预算防潮三件套，新手必看攻略\"]}",
+      "ms": 671.31
+    },
+    {
+      "size": 12,
+      "mode": "tail",
+      "ok": true,
+      "max_tokens": 800,
+      "usage": {
+        "prompt_tokens": 348,
+        "completion_tokens": 25,
+        "total_tokens": 373
+      },
+      "content": "{\"candidates\":[\"相机防潮太重要了，预算有限也要买好防潮箱\"]}",
+      "ms": 619.34
+    },
+    {
+      "size": 12,
+      "mode": "projected",
+      "ok": true,
+      "max_tokens": 800,
+      "usage": {
+        "prompt_tokens": 241,
+        "completion_tokens": 22,
+        "total_tokens": 263
+      },
+      "content": "{\"candidates\":[\"相机预算有限，第一条就选防潮性能好的！\"]}",
+      "ms": 634.35
+    },
+    {
+      "size": 120,
+      "mode": "tail",
+      "ok": true,
+      "max_tokens": 800,
+      "usage": {
+        "prompt_tokens": 348,
+        "completion_tokens": 21,
+        "total_tokens": 369
+      },
+      "content": "{\"candidates\":[\"相机防潮真的很重要，预算有限也要做好保护\"]}",
+      "ms": 980.09
+    },
+    {
+      "size": 120,
+      "mode": "projected",
+      "ok": true,
+      "max_tokens": 800,
+      "usage": {
+        "prompt_tokens": 241,
+        "completion_tokens": 24,
+        "total_tokens": 265
+      },
+      "content": "{\"candidates\":[\"相机预算有限，第一条就是防潮箱，太实用了！\"]}",
+      "ms": 588.37
+    },
+    {
+      "size": 120,
+      "mode": "all",
+      "ok": true,
+      "max_tokens": 800,
+      "usage": {
+        "prompt_tokens": 1804,
+        "completion_tokens": 30,
+        "total_tokens": 1834
+      },
+      "content": "{\"candidates\":[\"相机预算防潮都是热门话题，主播能详细讲讲选购技巧吗？\"]}",
+      "ms": 998.21
+    },
+    {
+      "size": 960,
+      "mode": "projected",
+      "ok": true,
+      "max_tokens": 800,
+      "usage": {
+        "prompt_tokens": 241,
+        "completion_tokens": 21,
+        "total_tokens": 262
+      },
+      "content": "{\"candidates\":[\"相机预算有限，第一条就考虑防潮功能了\"]}",
+      "ms": 522.08
+    },
+    {
+      "size": 960,
+      "mode": "all",
+      "ok": true,
+      "max_tokens": 800,
+      "usage": {
+        "prompt_tokens": 14108,
+        "completion_tokens": 29,
+        "total_tokens": 14137
+      },
+      "content": "{\"candidates\":[\"相机预算防潮太重要了，选对型号才能拍出好照片\"]}",
+      "ms": 7945.46
+    },
+    {
+      "size": 960,
+      "mode": "tail",
+      "ok": true,
+      "max_tokens": 800,
+      "usage": {
+        "prompt_tokens": 364,
+        "completion_tokens": 18,
+        "total_tokens": 382
+      },
+      "content": "{\"candidates\":[\"相机防潮预算第953条\"]}",
+      "ms": 653.99
+    }
+  ]
+}

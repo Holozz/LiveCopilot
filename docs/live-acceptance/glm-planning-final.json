@@ -1,0 +1,2207 @@
+{
+  "rows": [
+    {
+      "case": {
+        "id": "qa",
+        "group": "routine",
+        "message": "主播何时提到 Redis？",
+        "tasks": [
+          "qa"
+        ]
+      },
+      "template": {
+        "id": "qa",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "qa": "ok"
+        },
+        "calls": [
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 6.723
+      },
+      "glm": {
+        "id": "qa",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "qa": "ok"
+        },
+        "calls": [
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 4.611
+      },
+      "new_calls": [],
+      "once": {
+        "id": "qa",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "qa": "ok"
+        },
+        "calls": [
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 4.141
+      }
+    },
+    {
+      "case": {
+        "id": "topics",
+        "group": "routine",
+        "message": "分析最近一分钟的弹幕话题",
+        "tasks": [
+          "analysis"
+        ]
+      },
+      "template": {
+        "id": "topics",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok"
+        },
+        "calls": [
+          "analysis"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 4.559
+      },
+      "glm": {
+        "id": "topics",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok"
+        },
+        "calls": [
+          "analysis"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 3.586
+      },
+      "new_calls": [],
+      "once": {
+        "id": "topics",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok"
+        },
+        "calls": [
+          "analysis"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 4.053
+      }
+    },
+    {
+      "case": {
+        "id": "copy",
+        "group": "routine",
+        "message": "写两条弹幕",
+        "tasks": [
+          "draft"
+        ],
+        "count": 2
+      },
+      "template": {
+        "id": "copy",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "draft": "ok"
+        },
+        "calls": [
+          "draft"
+        ],
+        "inputs": [],
+        "count": 2,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 3.797
+      },
+      "glm": {
+        "id": "copy",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "draft": "ok"
+        },
+        "calls": [
+          "draft"
+        ],
+        "inputs": [],
+        "count": 2,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 3.621
+      },
+      "new_calls": [],
+      "once": {
+        "id": "copy",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "draft": "ok"
+        },
+        "calls": [
+          "draft"
+        ],
+        "inputs": [],
+        "count": 2,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 3.326
+      }
+    },
+    {
+      "case": {
+        "id": "parallel",
+        "group": "routine",
+        "message": "分析弹幕，另外查主播何时提到 Redis",
+        "tasks": [
+          "analysis",
+          "qa"
+        ]
+      },
+      "template": {
+        "id": "parallel",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 3.655
+      },
+      "glm": {
+        "id": "parallel",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          995
+        ],
+        "ms": 642.243
+      },
+      "new_calls": [
+        {
+          "max_tokens": 512,
+          "usage": {
+            "prompt_tokens": 273,
+            "completion_tokens": 13,
+            "total_tokens": 286
+          },
+          "content": "{\"additional_capabilities\":[]}",
+          "ms": 637.78
+        }
+      ],
+      "once": {
+        "id": "parallel",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          995
+        ],
+        "ms": 4.197
+      }
+    },
+    {
+      "case": {
+        "id": "linked",
+        "group": "routine",
+        "message": "分析弹幕话题，写两条弹幕",
+        "tasks": [
+          "analysis",
+          "draft"
+        ],
+        "fields": [
+          "a.window",
+          "a.topics"
+        ],
+        "count": 2
+      },
+      "template": {
+        "id": "linked",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "draft"
+        ],
+        "inputs": [
+          "a.window",
+          "a.topics"
+        ],
+        "count": 2,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 4.024
+      },
+      "glm": {
+        "id": "linked",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "draft"
+        ],
+        "inputs": [
+          "a.window",
+          "a.topics"
+        ],
+        "count": 2,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          1061
+        ],
+        "ms": 1106.446
+      },
+      "new_calls": [
+        {
+          "max_tokens": 512,
+          "usage": {
+            "prompt_tokens": 298,
+            "completion_tokens": 64,
+            "total_tokens": 362
+          },
+          "content": "{\"dependencies\":{\"a\":[],\"d\":[{\"task_id\":\"a\",\"field\":\"window\"},{\"task_id\":\"a\",\"field\":\"topics\"}]}}",
+          "ms": 1101.38
+        }
+      ],
+      "once": {
+        "id": "linked",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "draft"
+        ],
+        "inputs": [
+          "a.window",
+          "a.topics"
+        ],
+        "count": 2,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          1061
+        ],
+        "ms": 3.118
+      }
+    },
+    {
+      "case": {
+        "id": "independent",
+        "group": "routine",
+        "message": "分析弹幕话题，另外写一条欢迎弹幕",
+        "tasks": [
+          "analysis",
+          "draft"
+        ],
+        "count": 1
+      },
+      "template": {
+        "id": "independent",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "draft"
+        ],
+        "inputs": [],
+        "count": 1,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 2.942
+      },
+      "glm": {
+        "id": "independent",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "draft"
+        ],
+        "inputs": [],
+        "count": 1,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          1001
+        ],
+        "ms": 542.003
+      },
+      "new_calls": [
+        {
+          "max_tokens": 512,
+          "usage": {
+            "prompt_tokens": 274,
+            "completion_tokens": 24,
+            "total_tokens": 298
+          },
+          "content": "{\"dependencies\":{\"a\":[],\"d\":[]}}",
+          "ms": 538.41
+        }
+      ],
+      "once": {
+        "id": "independent",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "draft"
+        ],
+        "inputs": [],
+        "count": 1,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          1001
+        ],
+        "ms": 4.45
+      }
+    },
+    {
+      "case": {
+        "id": "missing_analysis",
+        "group": "expansion",
+        "message": "主播何时提到 Redis？顺便给一下观众刷屏最多的词。",
+        "tasks": [
+          "analysis",
+          "qa"
+        ]
+      },
+      "template": {
+        "id": "missing_analysis",
+        "group": "expansion",
+        "passed": false,
+        "failed": [
+          "tasks",
+          "complete"
+        ],
+        "status": "ok",
+        "statuses": {
+          "qa": "ok"
+        },
+        "calls": [
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 3.418
+      },
+      "glm": {
+        "id": "missing_analysis",
+        "group": "expansion",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          978
+        ],
+        "ms": 647.432
+      },
+      "new_calls": [
+        {
+          "max_tokens": 512,
+          "usage": {
+            "prompt_tokens": 264,
+            "completion_tokens": 15,
+            "total_tokens": 279
+          },
+          "content": "{\"additional_capabilities\":[\"analysis\"]}",
+          "ms": 643.17
+        }
+      ],
+      "once": {
+        "id": "missing_analysis",
+        "group": "expansion",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          978
+        ],
+        "ms": 3.898
+      }
+    },
+    {
+      "case": {
+        "id": "missing_qa",
+        "group": "expansion",
+        "message": "分析弹幕话题，顺便查一下主播哪一秒提到 Redis",
+        "tasks": [
+          "analysis",
+          "qa"
+        ]
+      },
+      "template": {
+        "id": "missing_qa",
+        "group": "expansion",
+        "passed": false,
+        "failed": [
+          "tasks",
+          "complete"
+        ],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok"
+        },
+        "calls": [
+          "analysis"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 3.321
+      },
+      "glm": {
+        "id": "missing_qa",
+        "group": "expansion",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          984
+        ],
+        "ms": 550.89
+      },
+      "new_calls": [
+        {
+          "max_tokens": 512,
+          "usage": {
+            "prompt_tokens": 264,
+            "completion_tokens": 15,
+            "total_tokens": 279
+          },
+          "content": "{\"additional_capabilities\":[\"qa\"]}",
+          "ms": 547.14
+        }
+      ],
+      "once": {
+        "id": "missing_qa",
+        "group": "expansion",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          984
+        ],
+        "ms": 3.576
+      }
+    },
+    {
+      "case": {
+        "id": "missing_draft",
+        "group": "expansion",
+        "message": "分析弹幕话题，顺便给我来两条应景弹幕",
+        "tasks": [
+          "analysis",
+          "draft"
+        ],
+        "fields": [
+          "a.window",
+          "a.topics"
+        ],
+        "count": 2
+      },
+      "template": {
+        "id": "missing_draft",
+        "group": "expansion",
+        "passed": false,
+        "failed": [
+          "tasks",
+          "inputs",
+          "count",
+          "complete"
+        ],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok"
+        },
+        "calls": [
+          "analysis"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 3.124
+      },
+      "glm": {
+        "id": "missing_draft",
+        "group": "expansion",
+        "passed": false,
+        "failed": [
+          "tasks",
+          "inputs",
+          "count",
+          "complete"
+        ],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok"
+        },
+        "calls": [
+          "analysis"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "replan",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          975
+        ],
+        "ms": 911.464
+      },
+      "new_calls": [
+        {
+          "max_tokens": 512,
+          "usage": {
+            "prompt_tokens": 263,
+            "completion_tokens": 54,
+            "total_tokens": 317
+          },
+          "content": "{\"dependencies\":{\"a\":[]},\"draft\":[\"这条直播太精彩了！学到了很多新知识！\",\"主播讲得太好了，完全停不下来！\"]}",
+          "ms": 907.58
+        }
+      ],
+      "once": {
+        "id": "missing_draft",
+        "group": "expansion",
+        "passed": false,
+        "failed": [
+          "tasks",
+          "inputs",
+          "count",
+          "complete"
+        ],
+        "status": "unavailable",
+        "statuses": {},
+        "calls": [],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ]
+        ],
+        "planner_bytes": [
+          975
+        ],
+        "ms": 2.948
+      }
+    },
+    {
+      "case": {
+        "id": "three",
+        "group": "expansion",
+        "message": "总结主播为什么推荐 Redis，再写一条弹幕，也给一下观众刷屏最多的词。",
+        "tasks": [
+          "analysis",
+          "qa",
+          "draft"
+        ],
+        "fields": [
+          "a.window",
+          "a.topics",
+          "q.claims"
+        ],
+        "count": 1
+      },
+      "template": {
+        "id": "three",
+        "group": "expansion",
+        "passed": false,
+        "failed": [
+          "tasks",
+          "inputs",
+          "complete"
+        ],
+        "status": "ok",
+        "statuses": {
+          "qa": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "qa",
+          "draft"
+        ],
+        "inputs": [
+          "q.claims"
+        ],
+        "count": 1,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 3.844
+      },
+      "glm": {
+        "id": "three",
+        "group": "expansion",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa",
+          "draft"
+        ],
+        "inputs": [
+          "a.window",
+          "a.topics",
+          "q.claims"
+        ],
+        "count": 1,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          1072
+        ],
+        "ms": 462.013
+      },
+      "new_calls": [
+        {
+          "max_tokens": 512,
+          "usage": {
+            "prompt_tokens": 296,
+            "completion_tokens": 15,
+            "total_tokens": 311
+          },
+          "content": "{\"additional_capabilities\":[\"analysis\"]}",
+          "ms": 457.78
+        }
+      ],
+      "once": {
+        "id": "three",
+        "group": "expansion",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa",
+          "draft"
+        ],
+        "inputs": [
+          "a.window",
+          "a.topics",
+          "q.claims"
+        ],
+        "count": 1,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          1072
+        ],
+        "ms": 3.36
+      }
+    },
+    {
+      "case": {
+        "id": "optional",
+        "group": "runtime",
+        "message": "分析弹幕话题，写两条弹幕",
+        "fault": "no_sentiment",
+        "tasks": [
+          "analysis",
+          "draft"
+        ],
+        "fields": [
+          "a.window",
+          "a.topics"
+        ],
+        "count": 2
+      },
+      "template": {
+        "id": "optional",
+        "group": "runtime",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "draft"
+        ],
+        "inputs": [
+          "a.window",
+          "a.topics"
+        ],
+        "count": 2,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 2.818
+      },
+      "glm": {
+        "id": "optional",
+        "group": "runtime",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "draft"
+        ],
+        "inputs": [
+          "a.window",
+          "a.topics"
+        ],
+        "count": 2,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          1061
+        ],
+        "ms": 3.187
+      },
+      "new_calls": [],
+      "once": {
+        "id": "optional",
+        "group": "runtime",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "draft"
+        ],
+        "inputs": [
+          "a.window",
+          "a.topics"
+        ],
+        "count": 2,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          1061
+        ],
+        "ms": 3.034
+      }
+    },
+    {
+      "case": {
+        "id": "optional_parallel",
+        "group": "runtime",
+        "message": "统计弹幕热词，同时查主播何时提到 Redis，按热词写一条弹幕",
+        "fault": "no_sentiment",
+        "tasks": [
+          "analysis",
+          "qa",
+          "draft"
+        ],
+        "fields": [
+          "a.window",
+          "a.topics"
+        ],
+        "count": 1
+      },
+      "template": {
+        "id": "optional_parallel",
+        "group": "runtime",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa",
+          "draft"
+        ],
+        "inputs": [
+          "a.window",
+          "a.topics"
+        ],
+        "count": 1,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 3.296
+      },
+      "glm": {
+        "id": "optional_parallel",
+        "group": "runtime",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa",
+          "draft"
+        ],
+        "inputs": [
+          "a.window",
+          "a.topics"
+        ],
+        "count": 1,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "replan",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          1132
+        ],
+        "ms": 1059.311
+      },
+      "new_calls": [
+        {
+          "max_tokens": 512,
+          "usage": {
+            "prompt_tokens": 322,
+            "completion_tokens": 72,
+            "total_tokens": 394
+          },
+          "content": "{\"dependencies\":{\"a\":[{\"task_id\":\"a\",\"field\":\"window\"},{\"task_id\":\"a\",\"field\":\"topics\"}],\"q\":[],\"d\":[{\"task_id\":\"a\",\"field\":\"topics\"}]}}",
+          "ms": 1055.82
+        }
+      ],
+      "once": {
+        "id": "optional_parallel",
+        "group": "runtime",
+        "passed": false,
+        "failed": [
+          "tasks",
+          "inputs",
+          "count",
+          "complete"
+        ],
+        "status": "unavailable",
+        "statuses": {},
+        "calls": [],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ]
+        ],
+        "planner_bytes": [
+          1132
+        ],
+        "ms": 2.687
+      }
+    },
+    {
+      "case": {
+        "id": "required",
+        "group": "boundary",
+        "message": "分析弹幕情绪，写两条弹幕",
+        "fault": "no_sentiment",
+        "tasks": [
+          "analysis",
+          "draft"
+        ],
+        "blocked": true
+      },
+      "template": {
+        "id": "required",
+        "group": "boundary",
+        "passed": true,
+        "failed": [],
+        "status": "partial",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "skipped"
+        },
+        "calls": [
+          "analysis"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 2.405
+      },
+      "glm": {
+        "id": "required",
+        "group": "boundary",
+        "passed": true,
+        "failed": [],
+        "status": "partial",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "skipped"
+        },
+        "calls": [
+          "analysis"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          1101
+        ],
+        "ms": 1090.344
+      },
+      "new_calls": [
+        {
+          "max_tokens": 512,
+          "usage": {
+            "prompt_tokens": 312,
+            "completion_tokens": 84,
+            "total_tokens": 396
+          },
+          "content": "{\"dependencies\":{\"a\":[],\"d\":[{\"task_id\":\"a\",\"field\":\"window\"},{\"task_id\":\"a\",\"field\":\"topics\"},{\"task_id\":\"a\",\"field\":\"sentiment\"}]}}",
+          "ms": 1086.82
+        }
+      ],
+      "once": {
+        "id": "required",
+        "group": "boundary",
+        "passed": true,
+        "failed": [],
+        "status": "partial",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "skipped"
+        },
+        "calls": [
+          "analysis"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          1101
+        ],
+        "ms": 3.548
+      }
+    },
+    {
+      "case": {
+        "id": "missing_topics",
+        "group": "boundary",
+        "message": "分析弹幕热词，写一条弹幕",
+        "fault": "no_topics",
+        "tasks": [
+          "analysis",
+          "draft"
+        ],
+        "blocked": true
+      },
+      "template": {
+        "id": "missing_topics",
+        "group": "boundary",
+        "passed": true,
+        "failed": [],
+        "status": "partial",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "skipped"
+        },
+        "calls": [
+          "analysis"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 3.053
+      },
+      "glm": {
+        "id": "missing_topics",
+        "group": "boundary",
+        "passed": true,
+        "failed": [],
+        "status": "partial",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "skipped"
+        },
+        "calls": [
+          "analysis"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          1061
+        ],
+        "ms": 869.885
+      },
+      "new_calls": [
+        {
+          "max_tokens": 512,
+          "usage": {
+            "prompt_tokens": 299,
+            "completion_tokens": 64,
+            "total_tokens": 363
+          },
+          "content": "{\"dependencies\":{\"a\":[],\"d\":[{\"task_id\":\"a\",\"field\":\"window\"},{\"task_id\":\"a\",\"field\":\"topics\"}]}}",
+          "ms": 866.57
+        }
+      ],
+      "once": {
+        "id": "missing_topics",
+        "group": "boundary",
+        "passed": true,
+        "failed": [],
+        "status": "partial",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "skipped"
+        },
+        "calls": [
+          "analysis"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          1061
+        ],
+        "ms": 3.234
+      }
+    },
+    {
+      "case": {
+        "id": "qa_down",
+        "group": "boundary",
+        "message": "总结主播为什么提到 Redis，再写一条弹幕",
+        "fault": "qa_down",
+        "tasks": [
+          "qa",
+          "draft"
+        ],
+        "blocked": true
+      },
+      "template": {
+        "id": "qa_down",
+        "group": "boundary",
+        "passed": true,
+        "failed": [],
+        "status": "unavailable",
+        "statuses": {
+          "qa": "unavailable",
+          "draft": "skipped"
+        },
+        "calls": [
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "failed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 2.78
+      },
+      "glm": {
+        "id": "qa_down",
+        "group": "boundary",
+        "passed": true,
+        "failed": [],
+        "status": "unavailable",
+        "statuses": {
+          "qa": "unavailable",
+          "draft": "skipped"
+        },
+        "calls": [
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "failed"
+          ]
+        ],
+        "planner_bytes": [
+          1030
+        ],
+        "ms": 876.691
+      },
+      "new_calls": [
+        {
+          "max_tokens": 512,
+          "usage": {
+            "prompt_tokens": 287,
+            "completion_tokens": 45,
+            "total_tokens": 332
+          },
+          "content": "{\"dependencies\":{\"q\":[],\"d\":[{\"task_id\":\"q\",\"field\":\"claims\"}]}}",
+          "ms": 873.22
+        }
+      ],
+      "once": {
+        "id": "qa_down",
+        "group": "boundary",
+        "passed": true,
+        "failed": [],
+        "status": "unavailable",
+        "statuses": {
+          "qa": "unavailable",
+          "draft": "skipped"
+        },
+        "calls": [
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "failed"
+          ]
+        ],
+        "planner_bytes": [
+          1030
+        ],
+        "ms": 3.148
+      }
+    },
+    {
+      "case": {
+        "id": "unasked",
+        "group": "wrong_plan",
+        "message": "主播何时提到 Redis？顺便给一下前后原话。",
+        "tasks": [
+          "qa"
+        ]
+      },
+      "template": {
+        "id": "unasked",
+        "group": "wrong_plan",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "qa": "ok"
+        },
+        "calls": [
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 4.056
+      },
+      "glm": {
+        "id": "unasked",
+        "group": "wrong_plan",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "qa": "ok"
+        },
+        "calls": [
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "replan",
+            "started"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          966
+        ],
+        "ms": 489.308
+      },
+      "new_calls": [
+        {
+          "max_tokens": 512,
+          "usage": {
+            "prompt_tokens": 262,
+            "completion_tokens": 15,
+            "total_tokens": 277
+          },
+          "content": "{\"additional_capabilities\":[\"qa\"]}",
+          "ms": 485.84
+        }
+      ],
+      "once": {
+        "id": "unasked",
+        "group": "wrong_plan",
+        "passed": false,
+        "failed": [
+          "tasks",
+          "complete"
+        ],
+        "status": "unavailable",
+        "statuses": {},
+        "calls": [],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ]
+        ],
+        "planner_bytes": [
+          966
+        ],
+        "ms": 2.617
+      }
+    }
+  ],
+  "requests": 12,
+  "tokens": 3894,
+  "model": "glm-4.5-air"
+}
