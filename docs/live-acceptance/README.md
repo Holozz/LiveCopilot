@@ -1,24 +1,20 @@
 # LiveCopilot 回放与验收
 
-[第十一、十二轮 StreamHub 网关与 GLM 联调](gateway-glm.md)记录跨房间权限、重启后追问、生成与改写，以及组合任务修复前后的表现。
+首期评测共 12 轮。先看[结论与适用范围](evaluation-review.md)，需要核对某个数字时，再按下表进入原始报告。各轮的样本、计时起点与通过条件不同，不能汇总成一个准确率。
 
-[第九、十轮 GLM 任务规划与上下文管理](glm-evaluation.md)比较新问法下的规划表现、追问通过率与实际 Token 消耗。
+| 关注的问题 | 实验与记录 |
+| --- | --- |
+| 怎么判定一项任务完成 | [01 任务与标注](benchmark.md) · [02 检索排序诊断](retrieval.md) |
+| 新弹幕什么时候可查 | [03 动态索引](dynamic.md) · [04 后台轮询](worker-poll.md) · [07 检索过滤与缓存](engineering.md) |
+| 规划出错或上下文过长怎么办 | [05 任务修复](orchestration.md) · [06 上下文成本与按需回查](context-cost.md) |
+| 换成真实模型后表现如何 | [08 GLM 问答与引用](glm.md) · [09–10 规划、追问与 Token 用量](glm-evaluation.md) |
+| 能否从主播端完成任务 | [11–12 网关联调与组合任务复测](gateway-glm.md) · [控制台接入](service-checklist.md#streamhub-主播控制台接入验收) |
 
-[第八轮 GLM 真实模型接入与复测](glm.md)记录问答引用、实际 Token、错误归因与修复，以及草稿和模型流式验证。
+## 从哪里开始验证
 
-[十二轮评测审查与面试提纲](evaluation-review.md)汇总实验结论、适用范围与未验证项。
-
-[第七轮检索工程评测](engineering.md)对比双路召回调度、时间过滤位置和历史候选缓存，检查索引落后时的修订与撤回。
-
-[第六轮上下文成本与按需回查](context-cost.md)分开测量草稿输入、统计快照读取消耗和原文修订后的引用有效性。
-
-[第五轮任务规划与有限重规划](orchestration.md)对比模板、单次规划和有限修复，区分计划回退、执行时依赖调整和意图判断错误。
-
-[第四轮 Worker 轮询评测](worker-poll.md)从上游弹幕出现开始计时，对比活跃和空闲场景下的可检索延迟与请求开销。
-
-[第三轮动态索引评测](dynamic.md)验证双索引迁移和更新频率对数据可见性的影响。[第一轮直播任务评测](benchmark.md)对比上下文开关，[第二轮检索评测](retrieval.md)辅助诊断 BM25、BGE 和混合检索的排序表现。
-
-[本地启动与实操](../local-live.md) · [控制台接入结果](service-checklist.md#streamhub-主播控制台接入验收)
+- **本地回放**　在已安装开发依赖的仓库根目录运行 `python -m pytest -q tests/live/t15 tests/live/test_memory.py`，无需模型密钥。
+- **服务联调**　按[本地启动指南](../local-live.md)准备房间和测试弹幕。启用真实模型会向服务商发送必要材料并消耗额度。
+- **结果复查**　[服务验证清单](service-checklist.md)区分模拟上游、隔离服务和真实模型。下方保留早期开发批次的记录，批次编号和评测轮次分别计数。
 
 ## 第四批离线基线
 

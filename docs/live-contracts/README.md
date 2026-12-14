@@ -18,6 +18,16 @@
 
 JSON 响应直接包含 `status`、`answer`、`results`、`citations` 和 `trace_id`。当状态为 `partial` 时，检查各项任务的状态和告警。草稿在对应任务的 `typed_output.candidates` 中。引用的时间单位是相对开播时刻的毫秒数。
 
+例如「分析最近三分钟弹幕话题，根据这些话题写两条弹幕」可能同时返回以下结果。客户端应按任务展示内容，并保留覆盖提示。
+
+| 字段 | [网关实测样例](../live-acceptance/gateway-glm-after.json)中的值 | 展示建议 |
+| --- | --- | --- |
+| 顶层 `status` | `partial` | 部分完成，仍有可展示的结果 |
+| 分析任务 | `status=partial`，`warnings` 含 `partial_coverage` | 说明只观察到 2 条弹幕，避免称为完整总量 |
+| 草稿任务 | `status=ok`，有 2 个候选 | 按 `rank` 展示，用户可以继续改写第二条 |
+
+如果任务为 `skipped` 且 `error_code=dependency_failed`，表示上游没有提供满足条件的材料。此时不要假定 `typed_output` 有值。
+
 SSE 连接建立后先收到 `started`，随后可能出现 `node` 进度。成功或部分成功的正文经复核后以 `token` 分段发出。以 `answer` 事件的 `data` 为最终结果，`done` 标记正常结束。
 
 ## 契约测试样例
