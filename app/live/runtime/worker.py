@@ -259,7 +259,11 @@ class LiveWorker:
         async with self._lock() as acquired:
             if acquired:
                 visited: set[tuple[str, str]] = set()
-                for assignment in (*self.assignments, *self.rooms):
+                assignments: tuple[LiveWorkerSession | LiveWorkerRoom, ...] = (
+                    *self.assignments,
+                    *self.rooms,
+                )
+                for assignment in assignments:
                     await self._consume(assignment, visited)
 
     async def run(self) -> None:
