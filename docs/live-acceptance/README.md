@@ -1,5 +1,7 @@
 # LiveCopilot 回放与验收
 
+[第十一轮 StreamHub 网关与 GLM 联调](gateway-glm.md)记录跨房间权限、重启后追问、生成与改写，以及组合任务跳过草稿的原因。
+
 [第九、十轮 GLM 任务规划与上下文管理](glm-evaluation.md)比较新问法下的规划表现、追问通过率与实际 Token 消耗。
 
 [第八轮 GLM 真实模型接入与复测](glm.md)记录问答引用、实际 Token、错误归因与修复，以及草稿和模型流式验证。
