@@ -66,6 +66,12 @@ def checks(rows):
     expected = {"8101", "8102"}
     return {
         "qa_exact": set(qa["refs"]) == expected and "Redis" in qa["answer"],
+        "coverage_disclosed": mixed["status"] == "partial"
+        and "覆盖不完整" in mixed["answer"]
+        and any(
+            t["capability"] == "analysis" and "partial_coverage" in t["warnings"]
+            for t in mixed["tasks"]
+        ),
         "analysis": set(mixed["refs"]) == expected
         and analysis.get("message_count") == 2
         and "Redis" in analysis.get("topics", []),

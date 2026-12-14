@@ -6,7 +6,7 @@
 | 接入其他客户端 | [请求、响应、流式事件和鉴权](live-contracts/README.md) |
 | 看一条请求经过哪些模块 | [当前架构与代码入口](live-architecture/README.md) |
 | 理解技术取舍 | [改进与技术选型及原图](live-architecture/改进与技术选型.md) |
-| 复查测试结果 | [七轮评测审查与面试提纲](live-acceptance/evaluation-review.md) · [离线回放与上下文评测](live-acceptance/README.md) · [问答阶段对照](live-acceptance/question-replay.md) · [真实服务验证](live-acceptance/service-checklist.md) |
+| 复查测试结果 | [十二轮评测审查与面试提纲](live-acceptance/evaluation-review.md) · [离线回放与上下文评测](live-acceptance/README.md) · [问答阶段对照](live-acceptance/question-replay.md) · [真实服务验证](live-acceptance/service-checklist.md) |
 
 ## 历史资料
 

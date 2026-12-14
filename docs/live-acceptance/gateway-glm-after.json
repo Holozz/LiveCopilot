@@ -1,0 +1,320 @@
+{
+  "streamhub": "3050714",
+  "livecopilot_base": "d2cbc74",
+  "gateway_checks": {
+    "qa_exact": true,
+    "coverage_disclosed": true,
+    "analysis": true,
+    "mixed_pair": true,
+    "direct_pair": true,
+    "rewrite_one": true,
+    "fresh": true,
+    "observed_topics_sent": true,
+    "rewrite_source": true
+  },
+  "rows": [
+    {
+      "id": "qa",
+      "message": "弹幕里何时提到Redis",
+      "ms": 718.0,
+      "status": "partial",
+      "answer": "场次 5010 · 第 560.007 秒 · 观众弹幕「Redis Redis」\n场次 5010 · 第 570.007 秒 · 观众弹幕「Redis Redis」\n部分直播区间缺少覆盖证明。",
+      "refs": [
+        "8101",
+        "8102"
+      ],
+      "tasks": [
+        {
+          "capability": "qa",
+          "status": "partial",
+          "error_code": null,
+          "warnings": [
+            "unavailable",
+            "degraded",
+            "partial_coverage"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "capability": "qa",
+          "text": "场次 5010 · 第 560.007 秒 · 观众弹幕「Redis Redis」\n场次 5010 · 第 570.007 秒 · 观众弹幕「Redis Redis」\n部分直播区间缺少覆盖证明。",
+          "claims": [
+            {
+              "claim_id": "q:1",
+              "text": "场次 5010 · 第 560.007 秒 · 观众弹幕「Redis Redis」",
+              "evidence_ids": [
+                "69f17cfac3e775cd5bfcf978bfab9a9b500b523557524da70e96a6ead36a24e4"
+              ]
+            },
+            {
+              "claim_id": "q:2",
+              "text": "场次 5010 · 第 570.007 秒 · 观众弹幕「Redis Redis」",
+              "evidence_ids": [
+                "1b4d2035595e9775db533219ca09a85dbd96f4982bac35a9831d95bbd0516e61"
+              ]
+            }
+          ],
+          "gaps": [
+            "部分直播区间缺少覆盖证明。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mixed",
+      "message": "分析最近三分钟弹幕话题，根据这些话题写两条弹幕",
+      "ms": 1688.0,
+      "status": "partial",
+      "answer": "覆盖不完整，仅观察到弹幕 2 条。Redis\nRedis缓存真香，性能杠杠的！\nRedis持久化机制了解一下，数据安全有保障",
+      "refs": [
+        "8101",
+        "8102"
+      ],
+      "tasks": [
+        {
+          "capability": "analysis",
+          "status": "partial",
+          "error_code": null,
+          "warnings": [
+            "partial_coverage"
+          ]
+        },
+        {
+          "capability": "draft",
+          "status": "ok",
+          "error_code": null,
+          "warnings": []
+        }
+      ],
+      "outputs": [
+        {
+          "capability": "analysis",
+          "window": {
+            "room_id": "4200",
+            "live_session_id": "5010",
+            "source_type": "danmaku",
+            "from_ms": 433580,
+            "to_ms": 613580,
+            "started_at_utc": "2026-12-14T09:52:07.765Z",
+            "ended_at_utc": null
+          },
+          "message_count": 2,
+          "topics": [
+            "Redis"
+          ],
+          "sentiment": null,
+          "processed_through": 2,
+          "coverage": {
+            "room_id": "4200",
+            "live_session_id": "5010",
+            "source_type": "danmaku",
+            "covered": [],
+            "missing": [
+              {
+                "start_ms": 433580,
+                "end_ms": 613580
+              }
+            ]
+          }
+        },
+        {
+          "capability": "draft",
+          "candidates": [
+            {
+              "id": "d-1",
+              "text": "Redis缓存真香，性能杠杠的！",
+              "rank": 1
+            },
+            {
+              "id": "d-2",
+              "text": "Redis持久化机制了解一下，数据安全有保障",
+              "rank": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "direct",
+      "message": "写两条关于Redis的弹幕",
+      "ms": 781.0,
+      "status": "ok",
+      "answer": "Redis真香！内存数据库速度就是快\nRedis持久化机制太实用了，数据安全有保障",
+      "refs": [],
+      "tasks": [
+        {
+          "capability": "draft",
+          "status": "ok",
+          "error_code": null,
+          "warnings": []
+        }
+      ],
+      "outputs": [
+        {
+          "capability": "draft",
+          "candidates": [
+            {
+              "id": "d-1",
+              "text": "Redis真香！内存数据库速度就是快",
+              "rank": 1
+            },
+            {
+              "id": "d-2",
+              "text": "Redis持久化机制太实用了，数据安全有保障",
+              "rank": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rewrite",
+      "message": "把第二条改得幽默一点",
+      "ms": 625.0,
+      "status": "ok",
+      "answer": "Redis持久化：数据安全的'后悔药'，不怕断电也能笑哈哈",
+      "refs": [],
+      "tasks": [
+        {
+          "capability": "draft",
+          "status": "ok",
+          "error_code": null,
+          "warnings": []
+        }
+      ],
+      "outputs": [
+        {
+          "capability": "draft",
+          "candidates": [
+            {
+              "id": "d-1",
+              "text": "Redis持久化：数据安全的'后悔药'，不怕断电也能笑哈哈",
+              "rank": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fresh",
+      "message": "把第二条改得幽默一点",
+      "ms": 31.0,
+      "status": "clarify",
+      "answer": "请指出要继续讨论的内容，或提供要修改的弹幕原文。",
+      "refs": [],
+      "tasks": [],
+      "outputs": []
+    }
+  ],
+  "generate_calls": [
+    {
+      "limit": 640,
+      "usage": {
+        "prompt_tokens": 315,
+        "completion_tokens": 127,
+        "total_tokens": 442
+      },
+      "model": "glm-4.5-air",
+      "ms": 1422.0
+    },
+    {
+      "limit": 64,
+      "usage": {
+        "prompt_tokens": 387,
+        "completion_tokens": 10,
+        "total_tokens": 397
+      },
+      "model": "glm-4.5-air",
+      "ms": 437.0
+    },
+    {
+      "limit": 640,
+      "usage": {
+        "prompt_tokens": 322,
+        "completion_tokens": 149,
+        "total_tokens": 471
+      },
+      "model": "glm-4.5-air",
+      "ms": 1531.0
+    },
+    {
+      "limit": 64,
+      "usage": {
+        "prompt_tokens": 404,
+        "completion_tokens": 10,
+        "total_tokens": 414
+      },
+      "model": "glm-4.5-air",
+      "ms": 469.0
+    },
+    {
+      "limit": 640,
+      "usage": {
+        "prompt_tokens": 328,
+        "completion_tokens": 125,
+        "total_tokens": 453
+      },
+      "model": "glm-4.5-air",
+      "ms": 1469.0
+    },
+    {
+      "limit": 64,
+      "usage": {
+        "prompt_tokens": 385,
+        "completion_tokens": 10,
+        "total_tokens": 395
+      },
+      "model": "glm-4.5-air",
+      "ms": 422.0
+    },
+    {
+      "limit": 512,
+      "usage": {
+        "prompt_tokens": 304,
+        "completion_tokens": 64,
+        "total_tokens": 368
+      },
+      "model": "glm-4.5-air",
+      "ms": 828.0
+    },
+    {
+      "limit": 800,
+      "usage": {
+        "prompt_tokens": 227,
+        "completion_tokens": 40,
+        "total_tokens": 267
+      },
+      "model": "glm-4.5-air",
+      "topics": [
+        "Redis"
+      ],
+      "source": "",
+      "ms": 735.0
+    },
+    {
+      "limit": 800,
+      "usage": {
+        "prompt_tokens": 217,
+        "completion_tokens": 41,
+        "total_tokens": 258
+      },
+      "model": "glm-4.5-air",
+      "topics": [],
+      "source": "",
+      "ms": 703.0
+    },
+    {
+      "limit": 800,
+      "usage": {
+        "prompt_tokens": 229,
+        "completion_tokens": 27,
+        "total_tokens": 256
+      },
+      "model": "glm-4.5-air",
+      "topics": [],
+      "source": "Redis持久化机制太实用了,数据安全有保障",
+      "ms": 563.0
+    }
+  ]
+}

@@ -98,11 +98,29 @@ async def route(state: State) -> dict[str, Any]:
     return {"plan": template(ctx, req)}
 
 
+def _observed_topics(task: TaskSpec, prev: TaskResult) -> bool:
+    """Only topic-based creative drafts can use an incompletely covered window."""
+    return (
+        task.capability == "draft"
+        and isinstance(prev.typed_output, Analysis)
+        and prev.warnings == ("partial_coverage",)
+        and prev.error_code is None
+        and {r.field for r in task.inputs if r.task_id == prev.task_id} == {"window", "topics"}
+        and any(word in task.goal for word in ("话题", "热词", "讨论什么"))
+        and not any(
+            word in task.goal
+            for word in ("情绪", "情感", "气氛", "氛围", "数量", "多少", "总数", "占比", "精确")
+        )
+    )
+
+
 def project(task: TaskSpec, done: dict[str, TaskResult]) -> tuple[TaskInput, ...] | None:
     values: dict[str, dict[str, Any]] = {}
     for ref in task.inputs:
         prev = done[ref.task_id]
-        if prev.status != "ok" and not (prev.status == "partial" and ref.allow_partial):
+        if prev.status != "ok" and not (
+            prev.status == "partial" and (ref.allow_partial or _observed_topics(task, prev))
+        ):
             return None
         value = getattr(prev.typed_output, ref.field, None)
         if not value:
@@ -219,7 +237,8 @@ async def execute(state: State) -> dict[str, LiveResult]:
         if isinstance(out, Answer):
             lines.append(out.text)
         elif isinstance(out, Analysis):
-            lines.append(f"弹幕共 {out.message_count} 条。" + "、".join(out.topics))
+            prefix = "覆盖不完整，仅观察到弹幕" if "partial_coverage" in r.warnings else "弹幕共"
+            lines.append(f"{prefix} {out.message_count} 条。" + "、".join(out.topics))
         elif isinstance(out, Draft):
             lines.extend(c.text for c in out.candidates)
     status = (
