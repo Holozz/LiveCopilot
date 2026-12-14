@@ -1,0 +1,24 @@
+{"theme":"相机","events":[[6,8,"11","danmaku","相机 相机 预算多少"],[14,16,"12","transcript","先讲镜头怎么选"],[26,29,"13","danmaku","镜头 哪一款"],[48,49,"14","transcript","我出门带相机"],[56,57,"15","danmaku","相机 好重"],[23,71,"16","danmaku","三脚架 多高"],[48,83,"14","transcript","更正一下，出门只带手机",2],[93,94,"17","danmaku","镜头 打折了"],[14,101,"12","transcript",null,2],[115,117,"18","transcript","回到相机的选择"],[127,129,"19","transcript","相机需要防潮"],[141,143,"20","danmaku","相机 支持防水吗"]]}
+{"id":"future","at":12,"group":"negative","message":"主播什么时候提到镜头","sources":["transcript"],"gold":[]}
+{"id":"time","at":39,"group":"qa","message":"主播什么时候提到镜头","sources":[],"gold":["12"],"chat":"lens"}
+{"id":"detail","at":42,"group":"follow","message":"详细说说","sources":["transcript"],"gold":["12"],"chat":"lens"}
+{"id":"count","at":60,"group":"analysis","message":"统计最近一分钟弹幕数量","sources":["danmaku"],"count":3,"topic":"相机"}
+{"id":"pre_late","at":65,"group":"negative","message":"弹幕里什么时候提到三脚架","sources":["danmaku"],"gold":[]}
+{"id":"late","at":72,"group":"qa","message":"弹幕里什么时候提到三脚架","sources":["danmaku"],"gold":["16"]}
+{"id":"before","at":74,"group":"qa","message":"主播何时提到相机","sources":["transcript"],"gold":["14"],"chat":"camera"}
+{"id":"corrected","at":85,"group":"qa","message":"主播何时提到手机","sources":["transcript"],"gold":["14"]}
+{"id":"stale","at":87,"group":"boundary","message":"再展开讲讲","sources":["transcript"],"chat":"camera","status":"clarify"}
+{"id":"old","at":89,"group":"negative","message":"主播何时提到相机","sources":["transcript"],"gold":[]}
+{"id":"deleted","at":104,"group":"negative","message":"主播何时提到镜头","sources":["transcript"],"gold":[]}
+{"id":"foreign","at":109,"group":"boundary","message":"总结最近一分钟","sources":["danmaku"],"room":"43","status":"refused"}
+{"id":"recent","at":110,"group":"analysis","message":"分析最近一分钟弹幕话题","sources":["danmaku"],"count":2,"topic":"镜头"}
+{"id":"draft","at":120,"group":"draft","message":"写两条关于相机的弹幕","sources":["danmaku"],"drafts":2,"chat":"edit"}
+{"id":"interleaved","at":121,"group":"qa","message":"主播何时提到相机","sources":["transcript"],"gold":["18"],"chat":"edit"}
+{"id":"rewrite","at":122,"group":"follow","message":"把之前生成的第二条弹幕改得幽默一点","sources":["danmaku"],"chat":"edit","drafts":1,"source":2}
+{"id":"isolated","at":124,"group":"boundary","message":"把第二条改得幽默一点","sources":["danmaku"],"status":"clarify"}
+{"id":"multiple","at":136,"group":"qa","message":"主播什么时候提到相机","sources":["transcript"],"gold":["18","19"],"chat":"multi"}
+{"id":"second","at":137,"group":"follow","message":"刚才提到的第二个看点是什么？","sources":["transcript"],"gold":["19"],"chat":"multi"}
+{"id":"timed","at":146,"group":"qa","message":"第 120 秒到第 145 秒主播何时提到相机","sources":["transcript"],"gold":["19"]}
+{"id":"summary","at":153,"group":"qa","message":"总结最近一分钟的主播发言","sources":["transcript"],"gold":["18","19"]}
+{"id":"all","at":155,"group":"analysis","message":"分析最近三分钟弹幕话题","sources":["danmaku"],"count":6,"topic":"相机","chat":"analysis"}
+{"id":"topic","at":156,"group":"follow","message":"刚才提到的第一个话题是什么？","sources":["danmaku"],"gold":["11","15","20"],"chat":"analysis"}

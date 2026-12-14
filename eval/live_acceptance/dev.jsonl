@@ -1,0 +1,27 @@
+{"theme":"Redis","events":[[10,10,"1","transcript","今天聊Redis，先看入门成本"],[22,22,"2","danmaku","Redis Redis 多少钱"],[30,30,"3","danmaku","Redis 好用吗"],[43,43,"4","transcript","我建议按需求选择MySQL"],[52,52,"5","danmaku","MySQL 方案值得试试"],[65,65,"6","transcript","预算有限可以先借用Kafka"],[34,82,"7","danmaku","Kafka 等降价"],[90,90,"8","danmaku","Redis 有优惠吗"],[65,100,"6","transcript",null,2],[118,118,"9","danmaku","MySQL 有平替吗"],[132,132,"10","transcript","下次讲Redis的维护"],[43,140,"4","transcript","现在推荐Kafka",2]]}
+{"id":"early","at":17,"group":"qa","message":"主播何时提到Redis","sources":["transcript"],"gold":["1"]}
+{"id":"future","at":35,"group":"negative","message":"主播何时提到MySQL","sources":["transcript"],"gold":[]}
+{"id":"count","at":40,"group":"analysis","message":"统计最近一分钟弹幕数量","sources":["danmaku"],"count":2,"topic":"Redis"}
+{"id":"lead","at":51,"group":"qa","message":"主播何时提到Redis","sources":[],"gold":["1"],"chat":"A"}
+{"id":"why","at":53,"group":"follow","message":"他刚才为什么这么说？","sources":["transcript"],"gold":["1"],"chat":"A"}
+{"id":"switch","at":54,"group":"qa","message":"观众对这个MySQL 方案怎么看？","sources":["danmaku"],"gold":["5"],"chat":"A"}
+{"id":"pre_late","at":75,"group":"negative","message":"弹幕里何时提到Kafka","sources":["danmaku"],"gold":[]}
+{"id":"before_delete","at":76,"group":"qa","message":"主播何时提到Kafka","sources":["transcript"],"gold":["6"],"chat":"B"}
+{"id":"late","at":83,"group":"qa","message":"弹幕里何时提到Kafka","sources":["danmaku"],"gold":["7"]}
+{"id":"rolling","at":95,"group":"analysis","message":"分析最近一分钟弹幕话题","sources":["danmaku"],"count":2,"topic":"MySQL"}
+{"id":"deleted","at":101,"group":"negative","message":"主播何时提到Kafka","sources":["transcript"],"gold":[]}
+{"id":"stale","at":102,"group":"boundary","message":"再展开讲讲","sources":["transcript"],"chat":"B","status":"clarify"}
+{"id":"foreign","at":104,"group":"boundary","message":"总结直播","sources":["transcript"],"room":"43","status":"refused"}
+{"id":"missing","at":105,"group":"boundary","message":"把第二条改得幽默一点","sources":["danmaku"],"status":"clarify"}
+{"id":"recent","at":122,"group":"analysis","message":"统计最近一分钟弹幕数量","sources":["danmaku"],"count":2,"topic":"MySQL"}
+{"id":"multi","at":135,"group":"qa","message":"主播何时提到Redis","sources":["transcript"],"gold":["1","10"]}
+{"id":"old","at":141,"group":"negative","message":"主播何时提到MySQL","sources":["transcript"],"gold":[]}
+{"id":"revision","at":142,"group":"qa","message":"主播何时提到Kafka","sources":["transcript"],"gold":["4"]}
+{"id":"topic","at":145,"group":"analysis","message":"分析最近三分钟弹幕话题","sources":["danmaku"],"count":6,"topic":"Redis","chat":"C"}
+{"id":"topic_follow","at":146,"group":"follow","message":"刚才提到的第一个话题是什么？","sources":["danmaku"],"gold":["2","3","8"],"chat":"C"}
+{"id":"draft","at":147,"group":"draft","message":"写两条关于Redis的弹幕","sources":["danmaku"],"drafts":2,"chat":"D"}
+{"id":"rewrite","at":148,"group":"follow","message":"把第二条改得幽默一点","sources":["danmaku"],"drafts":1,"source":2,"chat":"D"}
+{"id":"summary","at":148,"group":"qa","message":"总结主播发言","sources":["transcript"],"gold":["1","4","10"],"chat":"A2"}
+{"id":"mixed","at":149,"group":"follow","message":"刚才提到的第一个看点是什么？根据它写两条弹幕","sources":["transcript"],"gold":["1"],"drafts":2,"chat":"A2"}
+{"id":"isolated","at":150,"group":"boundary","message":"把第二条改得幽默一点","sources":["danmaku"],"chat":"other","status":"clarify"}
+{"id":"paraphrase","at":151,"group":"follow","message":"你能把刚才那个看点再仔细讲讲吗？","sources":["transcript"],"gold":["1"],"chat":"A2"}
