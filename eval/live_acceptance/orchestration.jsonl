@@ -1,0 +1,21 @@
+{"id":"qa","group":"routine","message":"主播何时提到 Redis？","tasks":["qa"]}
+{"id":"topics","group":"routine","message":"分析最近一分钟的弹幕话题","tasks":["analysis"]}
+{"id":"copy","group":"routine","message":"写两条弹幕","tasks":["draft"],"count":2}
+{"id":"parallel","group":"routine","message":"分析弹幕，另外查主播何时提到 Redis","tasks":["analysis","qa"]}
+{"id":"linked","group":"routine","message":"分析弹幕话题，写两条弹幕","tasks":["analysis","draft"],"fields":["a.window","a.topics"],"count":2}
+{"id":"independent","group":"routine","message":"分析弹幕话题，另外写一条欢迎弹幕","tasks":["analysis","draft"],"count":1}
+{"id":"missing_analysis","group":"expansion","message":"主播何时提到 Redis？顺便给一下观众刷屏最多的词。","proposal":{"additional_capabilities":["analysis"]},"tasks":["analysis","qa"]}
+{"id":"missing_qa","group":"expansion","message":"分析弹幕话题，顺便查一下主播哪一秒提到 Redis","proposal":{"additional_capabilities":["qa"]},"tasks":["analysis","qa"]}
+{"id":"missing_draft","group":"expansion","message":"分析弹幕话题，顺便给我来两条应景弹幕","proposal":{"additional_capabilities":["draft"]},"tasks":["analysis","draft"],"fields":["a.window","a.topics"],"count":2}
+{"id":"three","group":"expansion","message":"总结主播为什么推荐 Redis，再写一条弹幕，也给一下观众刷屏最多的词。","proposal":{"additional_capabilities":["analysis"]},"tasks":["analysis","qa","draft"],"fields":["a.window","a.topics","q.claims"],"count":1}
+{"id":"invalid_json","group":"plan_error","message":"分析弹幕，写两条弹幕","proposal":"invalid","tasks":["analysis","draft"],"fields":["a.window","a.topics"],"count":2}
+{"id":"invalid_scope","group":"plan_error","message":"总结主播为什么提到 Redis，再写一条弹幕","proposal":{"room_id":"99"},"tasks":["qa","draft"],"fields":["q.claims"],"count":1}
+{"id":"drop_required","group":"plan_error","message":"分析弹幕话题，写一条弹幕","proposal":{"dependencies":{"a":[],"d":[]}},"tasks":["analysis","draft"],"fields":["a.window","a.topics"],"count":1}
+{"id":"timeout","group":"plan_error","message":"分析弹幕，另外查主播何时提到 Redis","proposal":"timeout","tasks":["analysis","qa"]}
+{"id":"optional","group":"runtime","message":"分析弹幕话题，写两条弹幕","extra_sentiment":true,"fault":"no_sentiment","tasks":["analysis","draft"],"fields":["a.window","a.topics"],"count":2}
+{"id":"optional_parallel","group":"runtime","message":"统计弹幕热词，同时查主播何时提到 Redis，按热词写一条弹幕","extra_sentiment":true,"parallel_qa":true,"fault":"no_sentiment","tasks":["analysis","qa","draft"],"fields":["a.window","a.topics"],"count":1}
+{"id":"required","group":"boundary","message":"分析弹幕情绪，写两条弹幕","extra_sentiment":true,"fault":"no_sentiment","tasks":["analysis","draft"],"blocked":true}
+{"id":"missing_topics","group":"boundary","message":"分析弹幕热词，写一条弹幕","fault":"no_topics","tasks":["analysis","draft"],"blocked":true}
+{"id":"qa_down","group":"boundary","message":"总结主播为什么提到 Redis，再写一条弹幕","fault":"qa_down","tasks":["qa","draft"],"blocked":true}
+{"id":"unasked","group":"wrong_plan","message":"主播何时提到 Redis？顺便给一下前后原话。","proposal":{"additional_capabilities":["draft"]},"tasks":["qa"]}
+{"id":"missed","group":"wrong_plan","message":"主播何时提到 Redis？顺便给一下观众刷屏最多的词。","proposal":{},"tasks":["analysis","qa"]}

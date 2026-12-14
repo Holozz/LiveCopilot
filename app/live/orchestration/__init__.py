@@ -41,6 +41,7 @@ class State(TypedDict, total=False):
     progress: Progress | None
     plan: TaskPlan
     required_plan: TaskPlan
+    allow_repair: bool
     result: LiveResult
 
 
@@ -181,7 +182,7 @@ async def execute(state: State) -> dict[str, LiveResult]:
         ready = [t for t in tasks if t.task_id not in done and done.keys() >= set(t.depends_on)]
         batch_tasks = ready[: state["budget"].limits.concurrency]
         for i, task in enumerate(batch_tasks):
-            if task.capability != "draft" or replanned:
+            if task.capability != "draft" or replanned or not state["allow_repair"]:
                 continue
             if project(task, done) is not None:
                 continue
@@ -247,9 +248,12 @@ def next_node(state: State) -> str:
 
 
 class LiveGraph:
-    def __init__(self, llm: LLMProvider, limits: BudgetLimits = BudgetLimits()):
+    def __init__(
+        self, llm: LLMProvider, limits: BudgetLimits = BudgetLimits(), *, allow_repair: bool = True
+    ):
         self.llm = llm
         self.limits = limits
+        self.allow_repair = allow_repair
         graph = StateGraph(State)
         graph.add_node("route", route)
         graph.add_node("planning", self.plan)
@@ -340,6 +344,14 @@ class LiveGraph:
             return {"plan": bound, "required_plan": required_plan}
         except Exception:
             # One deterministic repair. Never rerun a completed branch.
+            if not self.allow_repair:
+                return finish(
+                    state,
+                    kind="TASK",
+                    status="unavailable",
+                    error_code="invalid_plan",
+                    answer="无法在当前范围执行任务。",
+                )
             if state["progress"]:
                 await state["progress"]("replan", "started")
             return {"plan": plan.model_copy(update={"plan_revision": 2}), "required_plan": plan}
@@ -357,6 +369,7 @@ class LiveGraph:
             context=context,
             request=request,
             budget=SharedBudget(self.limits),
+            allow_repair=self.allow_repair,
             handlers=handlers,
             progress=progress,
         )
