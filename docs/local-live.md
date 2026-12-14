@@ -73,7 +73,17 @@ $env:MIGRATION_DATABASE_URL = 'sqlite+aiosqlite:///./data/local/live-demo.db'
 .\.venv\Scripts\python.exe -m uvicorn app.asgi:app --host 0.0.0.0 --port 8000
 ```
 
-若希望生成草稿，再设置 `LIVE_DRAFTS_ENABLED=true` 和 `DEEPSEEK_API_KEY`，重启 Python 服务。模型调用可能产生费用。
+### 可选的真实模型
+
+在仓库根目录的本地 `.env` 配置模型，重启 Python 服务后生效。保留上文的直播与授权配置。要生成候选，另设 `LIVE_DRAFTS_ENABLED=true`。配置模型会让实际问题及所需证据发送给所选服务商，可能产生费用。
+
+| 配置项 | 智谱 GLM | DeepSeek |
+| --- | --- | --- |
+| LLM_PROVIDER | glm | deepseek（默认） |
+| 密钥变量 | GLM_API_KEY | DEEPSEEK_API_KEY |
+| 模型变量 | GLM_MODEL 设为 glm-4.5-air 或 glm-4.7 | DEEPSEEK_MODEL |
+
+GLM 使用 `https://open.bigmodel.cn/api/paas/v4`，按结构化任务关闭深度思考。密钥只放本地或环境变量，切勿写入示例文件。到期后更新密钥并重启，或清空所选密钥并重启以回到离线模式。仅设置模型不会开启直播服务。独立验证见 [GLM 回放](live-acceptance/glm.md)。
 
 ## 4. 试一轮对话
 

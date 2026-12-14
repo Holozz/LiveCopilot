@@ -306,7 +306,10 @@ class LiveGraph:
             for t in plan.tasks
         }
         prompt = (
-            "只返回 JSON。分析、问答、草稿分别对应 analysis、qa、draft。"
+            "你只负责选择任务，禁止执行任务或编造分析结果。只返回 JSON。"
+            "顶层字段仅允许 dependencies 或 additional_capabilities。"
+            "任务已齐全时直接原样返回末尾的最小合法方案。"
+            "分析、问答、草稿分别对应 analysis、qa、draft。"
             "additional_capabilities 可列出用户明确请求但下列任务遗漏的能力。"
             "禁止新增用户没有请求的能力，禁止修改房间、场次、时间和来源。"
             f"可补充能力 {json.dumps(extra_allowed)}。补充能力时省略 dependencies，由程序构造依赖。"

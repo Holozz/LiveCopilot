@@ -54,6 +54,9 @@ class Settings(BaseSettings):
     streamhub_copilot_token: SecretStr = SecretStr("")
     streamhub_copilot_sync_token: SecretStr = SecretStr("")
 
+    llm_provider: Literal["deepseek", "glm"] = "deepseek"
+    glm_api_key: SecretStr = SecretStr("")
+    glm_model: Literal["glm-4.5-air", "glm-4.7"] = "glm-4.5-air"
     deepseek_api_key: SecretStr = SecretStr("")
     deepseek_base_url: str = "https://api.deepseek.com"
     deepseek_model: str = "deepseek-chat"
@@ -110,6 +113,8 @@ class Settings(BaseSettings):
 
     @property
     def llm_configured(self) -> bool:
+        if self.llm_provider == "glm":
+            return bool(self.glm_api_key.get_secret_value().strip())
         return bool(self.deepseek_api_key.get_secret_value())
 
     @property
