@@ -1,0 +1,1384 @@
+{
+  "retirement": {
+    "before_keyword": [
+      "19"
+    ],
+    "before_dense": [
+      "19",
+      "16",
+      "18"
+    ],
+    "before_hybrid": [
+      "19",
+      "16",
+      "18"
+    ],
+    "after_keyword": [],
+    "after_dense": [
+      "16",
+      "18",
+      "3"
+    ],
+    "after_hybrid": [
+      "16",
+      "18",
+      "3"
+    ]
+  },
+  "summary": {
+    "keyword": {
+      "n": 22,
+      "top1": 0.7273,
+      "recall": 0.7727,
+      "precision": 0.2879,
+      "ndcg": 0.75,
+      "p50_ms": 3.86,
+      "p95_ms": 45.72,
+      "encode_p50_ms": 0.0,
+      "rest_p50_ms": 3.86
+    },
+    "dense": {
+      "n": 22,
+      "top1": 0.9091,
+      "recall": 1.0,
+      "precision": 0.3788,
+      "ndcg": 0.9605,
+      "p50_ms": 57.86,
+      "p95_ms": 58.65,
+      "encode_p50_ms": 8.28,
+      "rest_p50_ms": 48.27
+    },
+    "hybrid": {
+      "n": 22,
+      "top1": 0.8182,
+      "recall": 0.9773,
+      "precision": 0.3636,
+      "ndcg": 0.9122,
+      "p50_ms": 58.15,
+      "p95_ms": 59.02,
+      "encode_p50_ms": 7.85,
+      "rest_p50_ms": 50.11
+    }
+  },
+  "by_group": {
+    "contrast": {
+      "keyword": {
+        "n": 6,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333,
+        "ndcg": 1.0,
+        "p50_ms": 45.53,
+        "p95_ms": 45.72,
+        "encode_p50_ms": 0.0,
+        "rest_p50_ms": 45.53
+      },
+      "dense": {
+        "n": 6,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333,
+        "ndcg": 1.0,
+        "p50_ms": 56.17,
+        "p95_ms": 58.6,
+        "encode_p50_ms": 8.2,
+        "rest_p50_ms": 47.46
+      },
+      "hybrid": {
+        "n": 6,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333,
+        "ndcg": 1.0,
+        "p50_ms": 58.26,
+        "p95_ms": 62.44,
+        "encode_p50_ms": 8.1,
+        "rest_p50_ms": 50.37
+      }
+    },
+    "literal": {
+      "keyword": {
+        "n": 6,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.4444,
+        "ndcg": 1.0,
+        "p50_ms": 3.94,
+        "p95_ms": 45.83,
+        "encode_p50_ms": 0.0,
+        "rest_p50_ms": 3.94
+      },
+      "dense": {
+        "n": 6,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.4444,
+        "ndcg": 1.0,
+        "p50_ms": 58.0,
+        "p95_ms": 58.65,
+        "encode_p50_ms": 8.21,
+        "rest_p50_ms": 48.77
+      },
+      "hybrid": {
+        "n": 6,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.4444,
+        "ndcg": 1.0,
+        "p50_ms": 56.15,
+        "p95_ms": 58.26,
+        "encode_p50_ms": 7.47,
+        "rest_p50_ms": 48.55
+      }
+    },
+    "paraphrase": {
+      "keyword": {
+        "n": 6,
+        "top1": 0,
+        "recall": 0.1667,
+        "precision": 0.0556,
+        "ndcg": 0.0833,
+        "p50_ms": 3.48,
+        "p95_ms": 45.53,
+        "encode_p50_ms": 0.0,
+        "rest_p50_ms": 3.48
+      },
+      "dense": {
+        "n": 6,
+        "top1": 0.6667,
+        "recall": 1.0,
+        "precision": 0.3889,
+        "ndcg": 0.8552,
+        "p50_ms": 58.0,
+        "p95_ms": 58.73,
+        "encode_p50_ms": 8.63,
+        "rest_p50_ms": 48.92
+      },
+      "hybrid": {
+        "n": 6,
+        "top1": 0.3333,
+        "recall": 0.9167,
+        "precision": 0.3333,
+        "ndcg": 0.6781,
+        "p50_ms": 58.24,
+        "p95_ms": 58.74,
+        "encode_p50_ms": 8.29,
+        "rest_p50_ms": 49.71
+      }
+    },
+    "time": {
+      "keyword": {
+        "n": 4,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333,
+        "ndcg": 1.0,
+        "p50_ms": 3.53,
+        "p95_ms": 4.25,
+        "encode_p50_ms": 0.0,
+        "rest_p50_ms": 3.53
+      },
+      "dense": {
+        "n": 4,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333,
+        "ndcg": 1.0,
+        "p50_ms": 33.68,
+        "p95_ms": 57.88,
+        "encode_p50_ms": 7.81,
+        "rest_p50_ms": 25.75
+      },
+      "hybrid": {
+        "n": 4,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333,
+        "ndcg": 1.0,
+        "p50_ms": 35.15,
+        "p95_ms": 58.36,
+        "encode_p50_ms": 7.5,
+        "rest_p50_ms": 27.73
+      }
+    }
+  },
+  "rows": {
+    "keyword": [
+      {
+        "group": "literal",
+        "query": "防风毛套",
+        "gold": [
+          "5"
+        ],
+        "ids": [
+          "5"
+        ],
+        "total_ms": 3.933,
+        "encode_ms": 0,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "literal",
+        "query": "写入速度",
+        "gold": [
+          "10"
+        ],
+        "ids": [
+          "10",
+          "4"
+        ],
+        "total_ms": 3.948,
+        "encode_ms": 0,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "literal",
+        "query": "三脚架",
+        "gold": [
+          "3"
+        ],
+        "ids": [
+          "3"
+        ],
+        "total_ms": 3.746,
+        "encode_ms": 0,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "literal",
+        "query": "音频同步偏移",
+        "gold": [
+          "14"
+        ],
+        "ids": [
+          "14"
+        ],
+        "total_ms": 4.262,
+        "encode_ms": 0,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "literal",
+        "query": "逆光补光",
+        "gold": [
+          "1",
+          "17"
+        ],
+        "ids": [
+          "1",
+          "17",
+          "2"
+        ],
+        "total_ms": 45.832,
+        "encode_ms": 0,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "ndcg": 1.0
+      },
+      {
+        "group": "literal",
+        "query": "保修发票",
+        "gold": [
+          "12",
+          "18"
+        ],
+        "ids": [
+          "12",
+          "18"
+        ],
+        "total_ms": 3.781,
+        "encode_ms": 0,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "ndcg": 1.0
+      },
+      {
+        "group": "paraphrase",
+        "query": "背着太阳照相怎么让面部亮一点",
+        "gold": [
+          "1",
+          "17"
+        ],
+        "ids": [
+          "7",
+          "2"
+        ],
+        "total_ms": 3.53,
+        "encode_ms": 0,
+        "top1": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "group": "paraphrase",
+        "query": "户外录音呼呼响怎么办",
+        "gold": [
+          "5"
+        ],
+        "ids": [],
+        "total_ms": 3.427,
+        "encode_ms": 0,
+        "top1": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "group": "paraphrase",
+        "query": "机器发烫停了如何处理",
+        "gold": [
+          "7"
+        ],
+        "ids": [],
+        "total_ms": 3.081,
+        "encode_ms": 0,
+        "top1": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "group": "paraphrase",
+        "query": "清空卡之前如何避免丢失相片",
+        "gold": [
+          "9"
+        ],
+        "ids": [
+          "10",
+          "13",
+          "9"
+        ],
+        "total_ms": 45.534,
+        "encode_ms": 0,
+        "top1": 0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "group": "paraphrase",
+        "query": "主播嘴型和说话对不上",
+        "gold": [
+          "14"
+        ],
+        "ids": [
+          "6",
+          "18"
+        ],
+        "total_ms": 4.381,
+        "encode_ms": 0,
+        "top1": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "group": "paraphrase",
+        "query": "玻璃上结了一层水汽该咋办",
+        "gold": [
+          "15"
+        ],
+        "ids": [],
+        "total_ms": 3.213,
+        "encode_ms": 0,
+        "top1": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "group": "contrast",
+        "query": "不带脚架手持拍夜景怎么防抖",
+        "gold": [
+          "4"
+        ],
+        "ids": [
+          "4",
+          "3",
+          "2"
+        ],
+        "total_ms": 45.474,
+        "encode_ms": 0,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "contrast",
+        "query": "自动关机和电量有关吗",
+        "gold": [
+          "8"
+        ],
+        "ids": [
+          "8",
+          "7",
+          "18"
+        ],
+        "total_ms": 45.721,
+        "encode_ms": 0,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "contrast",
+        "query": "买了不想要了几天内能退货",
+        "gold": [
+          "11"
+        ],
+        "ids": [
+          "11"
+        ],
+        "total_ms": 3.726,
+        "encode_ms": 0,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "contrast",
+        "query": "直播画面卡顿怎么调码率",
+        "gold": [
+          "13"
+        ],
+        "ids": [
+          "13",
+          "14",
+          "10"
+        ],
+        "total_ms": 45.593,
+        "encode_ms": 0,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "contrast",
+        "query": "麦克风爆音是不是距离太近",
+        "gold": [
+          "6"
+        ],
+        "ids": [
+          "6",
+          "5"
+        ],
+        "total_ms": 3.248,
+        "encode_ms": 0,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "contrast",
+        "query": "逆光怎样让人物变成黑色剪影",
+        "gold": [
+          "2"
+        ],
+        "ids": [
+          "2",
+          "7",
+          "1"
+        ],
+        "total_ms": 45.613,
+        "encode_ms": 0,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "time",
+        "query": "逆光拍人像补光",
+        "gold": [
+          "17"
+        ],
+        "ids": [
+          "17"
+        ],
+        "total_ms": 3.552,
+        "encode_ms": 0,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "time",
+        "query": "相机保修需要什么",
+        "gold": [
+          "12"
+        ],
+        "ids": [
+          "12",
+          "11"
+        ],
+        "total_ms": 4.254,
+        "encode_ms": 0,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "time",
+        "query": "逆光拍人像补光",
+        "gold": [
+          "1"
+        ],
+        "ids": [
+          "1"
+        ],
+        "total_ms": 3.515,
+        "encode_ms": 0,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "time",
+        "query": "相机保修需要什么",
+        "gold": [
+          "18"
+        ],
+        "ids": [
+          "18"
+        ],
+        "total_ms": 3.181,
+        "encode_ms": 0,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      }
+    ],
+    "dense": [
+      {
+        "group": "literal",
+        "query": "防风毛套",
+        "gold": [
+          "5"
+        ],
+        "ids": [
+          "5",
+          "6",
+          "16"
+        ],
+        "total_ms": 54.302,
+        "encode_ms": 6.706,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "literal",
+        "query": "写入速度",
+        "gold": [
+          "10"
+        ],
+        "ids": [
+          "10",
+          "14",
+          "4"
+        ],
+        "total_ms": 58.169,
+        "encode_ms": 8.669,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "literal",
+        "query": "三脚架",
+        "gold": [
+          "3"
+        ],
+        "ids": [
+          "3",
+          "4",
+          "5"
+        ],
+        "total_ms": 54.468,
+        "encode_ms": 6.704,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "literal",
+        "query": "音频同步偏移",
+        "gold": [
+          "14"
+        ],
+        "ids": [
+          "14",
+          "6",
+          "13"
+        ],
+        "total_ms": 57.837,
+        "encode_ms": 9.799,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "literal",
+        "query": "逆光补光",
+        "gold": [
+          "1",
+          "17"
+        ],
+        "ids": [
+          "17",
+          "1",
+          "2"
+        ],
+        "total_ms": 58.341,
+        "encode_ms": 7.76,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "ndcg": 1.0
+      },
+      {
+        "group": "literal",
+        "query": "保修发票",
+        "gold": [
+          "12",
+          "18"
+        ],
+        "ids": [
+          "12",
+          "18",
+          "11"
+        ],
+        "total_ms": 58.652,
+        "encode_ms": 8.711,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "ndcg": 1.0
+      },
+      {
+        "group": "paraphrase",
+        "query": "背着太阳照相怎么让面部亮一点",
+        "gold": [
+          "1",
+          "17"
+        ],
+        "ids": [
+          "1",
+          "17",
+          "16"
+        ],
+        "total_ms": 58.73,
+        "encode_ms": 9.259,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "ndcg": 1.0
+      },
+      {
+        "group": "paraphrase",
+        "query": "户外录音呼呼响怎么办",
+        "gold": [
+          "5"
+        ],
+        "ids": [
+          "6",
+          "14",
+          "5"
+        ],
+        "total_ms": 57.992,
+        "encode_ms": 9.249,
+        "top1": 0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "group": "paraphrase",
+        "query": "机器发烫停了如何处理",
+        "gold": [
+          "7"
+        ],
+        "ids": [
+          "7",
+          "16",
+          "15"
+        ],
+        "total_ms": 55.174,
+        "encode_ms": 8.295,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "paraphrase",
+        "query": "清空卡之前如何避免丢失相片",
+        "gold": [
+          "9"
+        ],
+        "ids": [
+          "9",
+          "10",
+          "16"
+        ],
+        "total_ms": 58.216,
+        "encode_ms": 8.338,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "paraphrase",
+        "query": "主播嘴型和说话对不上",
+        "gold": [
+          "14"
+        ],
+        "ids": [
+          "6",
+          "14",
+          "13"
+        ],
+        "total_ms": 58.0,
+        "encode_ms": 8.904,
+        "top1": 0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "group": "paraphrase",
+        "query": "玻璃上结了一层水汽该咋办",
+        "gold": [
+          "15"
+        ],
+        "ids": [
+          "15",
+          "16",
+          "11"
+        ],
+        "total_ms": 54.681,
+        "encode_ms": 8.361,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "contrast",
+        "query": "不带脚架手持拍夜景怎么防抖",
+        "gold": [
+          "4"
+        ],
+        "ids": [
+          "4",
+          "3",
+          "2"
+        ],
+        "total_ms": 54.21,
+        "encode_ms": 8.139,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "contrast",
+        "query": "自动关机和电量有关吗",
+        "gold": [
+          "8"
+        ],
+        "ids": [
+          "8",
+          "7",
+          "10"
+        ],
+        "total_ms": 53.864,
+        "encode_ms": 7.43,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "contrast",
+        "query": "买了不想要了几天内能退货",
+        "gold": [
+          "11"
+        ],
+        "ids": [
+          "11",
+          "12",
+          "18"
+        ],
+        "total_ms": 58.596,
+        "encode_ms": 10.102,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "contrast",
+        "query": "直播画面卡顿怎么调码率",
+        "gold": [
+          "13"
+        ],
+        "ids": [
+          "13",
+          "14",
+          "10"
+        ],
+        "total_ms": 54.089,
+        "encode_ms": 7.855,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "contrast",
+        "query": "麦克风爆音是不是距离太近",
+        "gold": [
+          "6"
+        ],
+        "ids": [
+          "6",
+          "14",
+          "5"
+        ],
+        "total_ms": 58.121,
+        "encode_ms": 8.265,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "contrast",
+        "query": "逆光怎样让人物变成黑色剪影",
+        "gold": [
+          "2"
+        ],
+        "ids": [
+          "2",
+          "1",
+          "17"
+        ],
+        "total_ms": 58.461,
+        "encode_ms": 8.435,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "time",
+        "query": "逆光拍人像补光",
+        "gold": [
+          "17"
+        ],
+        "ids": [
+          "17",
+          "16",
+          "18"
+        ],
+        "total_ms": 54.793,
+        "encode_ms": 7.816,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "time",
+        "query": "相机保修需要什么",
+        "gold": [
+          "12"
+        ],
+        "ids": [
+          "12",
+          "11",
+          "10"
+        ],
+        "total_ms": 57.878,
+        "encode_ms": 7.809,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "time",
+        "query": "逆光拍人像补光",
+        "gold": [
+          "1"
+        ],
+        "ids": [
+          "1"
+        ],
+        "total_ms": 11.777,
+        "encode_ms": 7.245,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "time",
+        "query": "相机保修需要什么",
+        "gold": [
+          "18"
+        ],
+        "ids": [
+          "18"
+        ],
+        "total_ms": 12.575,
+        "encode_ms": 8.103,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      }
+    ],
+    "hybrid": [
+      {
+        "group": "literal",
+        "query": "防风毛套",
+        "gold": [
+          "5"
+        ],
+        "ids": [
+          "5",
+          "6",
+          "16"
+        ],
+        "total_ms": 57.992,
+        "encode_ms": 7.835,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "literal",
+        "query": "写入速度",
+        "gold": [
+          "10"
+        ],
+        "ids": [
+          "10",
+          "4",
+          "14"
+        ],
+        "total_ms": 58.263,
+        "encode_ms": 7.45,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "literal",
+        "query": "三脚架",
+        "gold": [
+          "3"
+        ],
+        "ids": [
+          "3",
+          "4",
+          "5"
+        ],
+        "total_ms": 54.306,
+        "encode_ms": 7.493,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "literal",
+        "query": "音频同步偏移",
+        "gold": [
+          "14"
+        ],
+        "ids": [
+          "14",
+          "6",
+          "13"
+        ],
+        "total_ms": 58.147,
+        "encode_ms": 7.508,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "literal",
+        "query": "逆光补光",
+        "gold": [
+          "1",
+          "17"
+        ],
+        "ids": [
+          "17",
+          "1",
+          "2"
+        ],
+        "total_ms": 53.521,
+        "encode_ms": 6.791,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "ndcg": 1.0
+      },
+      {
+        "group": "literal",
+        "query": "保修发票",
+        "gold": [
+          "12",
+          "18"
+        ],
+        "ids": [
+          "12",
+          "18",
+          "11"
+        ],
+        "total_ms": 54.212,
+        "encode_ms": 7.264,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "ndcg": 1.0
+      },
+      {
+        "group": "paraphrase",
+        "query": "背着太阳照相怎么让面部亮一点",
+        "gold": [
+          "1",
+          "17"
+        ],
+        "ids": [
+          "2",
+          "7",
+          "1"
+        ],
+        "total_ms": 58.744,
+        "encode_ms": 8.436,
+        "top1": 0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "ndcg": 0.3065735963827292
+      },
+      {
+        "group": "paraphrase",
+        "query": "户外录音呼呼响怎么办",
+        "gold": [
+          "5"
+        ],
+        "ids": [
+          "6",
+          "14",
+          "5"
+        ],
+        "total_ms": 57.612,
+        "encode_ms": 8.066,
+        "top1": 0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 0.5
+      },
+      {
+        "group": "paraphrase",
+        "query": "机器发烫停了如何处理",
+        "gold": [
+          "7"
+        ],
+        "ids": [
+          "7",
+          "16",
+          "15"
+        ],
+        "total_ms": 54.725,
+        "encode_ms": 8.076,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "paraphrase",
+        "query": "清空卡之前如何避免丢失相片",
+        "gold": [
+          "9"
+        ],
+        "ids": [
+          "10",
+          "9",
+          "13"
+        ],
+        "total_ms": 58.383,
+        "encode_ms": 8.299,
+        "top1": 0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "group": "paraphrase",
+        "query": "主播嘴型和说话对不上",
+        "gold": [
+          "14"
+        ],
+        "ids": [
+          "6",
+          "14",
+          "18"
+        ],
+        "total_ms": 58.147,
+        "encode_ms": 8.278,
+        "top1": 0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 0.6309297535714575
+      },
+      {
+        "group": "paraphrase",
+        "query": "玻璃上结了一层水汽该咋办",
+        "gold": [
+          "15"
+        ],
+        "ids": [
+          "15",
+          "16",
+          "11"
+        ],
+        "total_ms": 58.33,
+        "encode_ms": 8.981,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "contrast",
+        "query": "不带脚架手持拍夜景怎么防抖",
+        "gold": [
+          "4"
+        ],
+        "ids": [
+          "4",
+          "3",
+          "2"
+        ],
+        "total_ms": 58.281,
+        "encode_ms": 7.775,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "contrast",
+        "query": "自动关机和电量有关吗",
+        "gold": [
+          "8"
+        ],
+        "ids": [
+          "8",
+          "7",
+          "18"
+        ],
+        "total_ms": 58.238,
+        "encode_ms": 7.866,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "contrast",
+        "query": "买了不想要了几天内能退货",
+        "gold": [
+          "11"
+        ],
+        "ids": [
+          "11",
+          "12",
+          "18"
+        ],
+        "total_ms": 58.203,
+        "encode_ms": 8.059,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "contrast",
+        "query": "直播画面卡顿怎么调码率",
+        "gold": [
+          "13"
+        ],
+        "ids": [
+          "13",
+          "14",
+          "10"
+        ],
+        "total_ms": 58.149,
+        "encode_ms": 8.15,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "contrast",
+        "query": "麦克风爆音是不是距离太近",
+        "gold": [
+          "6"
+        ],
+        "ids": [
+          "6",
+          "5",
+          "14"
+        ],
+        "total_ms": 62.444,
+        "encode_ms": 8.268,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "contrast",
+        "query": "逆光怎样让人物变成黑色剪影",
+        "gold": [
+          "2"
+        ],
+        "ids": [
+          "2",
+          "1",
+          "17"
+        ],
+        "total_ms": 59.016,
+        "encode_ms": 8.652,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "time",
+        "query": "逆光拍人像补光",
+        "gold": [
+          "17"
+        ],
+        "ids": [
+          "17",
+          "16",
+          "18"
+        ],
+        "total_ms": 58.086,
+        "encode_ms": 7.547,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "time",
+        "query": "相机保修需要什么",
+        "gold": [
+          "12"
+        ],
+        "ids": [
+          "12",
+          "11",
+          "10"
+        ],
+        "total_ms": 58.358,
+        "encode_ms": 7.793,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "time",
+        "query": "逆光拍人像补光",
+        "gold": [
+          "1"
+        ],
+        "ids": [
+          "1"
+        ],
+        "total_ms": 12.212,
+        "encode_ms": 7.452,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      },
+      {
+        "group": "time",
+        "query": "相机保修需要什么",
+        "gold": [
+          "18"
+        ],
+        "ids": [
+          "18"
+        ],
+        "total_ms": 11.861,
+        "encode_ms": 6.934,
+        "top1": 1,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "ndcg": 1.0
+      }
+    ]
+  },
+  "model": "BAAI/bge-small-zh-v1.5",
+  "torch_and_st": [
+    "2.14.1+cpu",
+    "6.2.0"
+  ],
+  "qdrant": "1.20.0",
+  "revision": "420ccd4ca64dda69f1895994c731656e38551155",
+  "dataset_sha256": "f032937b6212719ee2a46e33728263e0a65c3c714c7c1981359d8a6495e7e5bc",
+  "limits": {
+    "sparse_k": 6,
+    "dense_k": 6,
+    "fusion_k": 3,
+    "rerank_n": 3
+  }
+}
