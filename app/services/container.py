@@ -11,7 +11,7 @@ from app.infra.redis_client import connect_redis
 from app.mcp.adapter import merge_mcp_tools
 from app.mcp.runtime import LOCAL_CATALOG
 from app.providers.base import LLMProvider
-from app.providers.deepseek import DeepSeekProvider
+from app.providers.deepseek import DeepSeekProvider, GLMProvider
 from app.providers.embeddings import build_embedding_provider
 from app.providers.fake import OfflineLLMProvider
 from app.providers.reranker import CrossEncoderRerankProvider
@@ -100,9 +100,8 @@ async def build_retrieval(settings: Settings, redis):
 
 async def build_container(settings: Settings, seed: bool = False) -> AppContainer:
     """Compose runtime services from independently testable infrastructure builders."""
-    llm: LLMProvider = (
-        DeepSeekProvider(settings) if settings.llm_configured else OfflineLLMProvider()
-    )
+    provider = GLMProvider if settings.llm_provider == "glm" else DeepSeekProvider
+    llm: LLMProvider = provider(settings) if settings.llm_configured else OfflineLLMProvider()
     engine, session_factory, redis = await build_infrastructure(settings)
     rate_limiter = (
         RedisRateLimiter(redis, limit=settings.rate_limit_per_minute)
@@ -141,7 +140,7 @@ async def build_container(settings: Settings, seed: bool = False) -> AppContaine
         "sqlite" if settings.use_sqlite else "postgresql",
         "redis" if redis is not None else "memory",
         type(store).__name__,
-        "deepseek" if settings.llm_configured else "offline",
+        settings.llm_provider if settings.llm_configured else "offline",
         settings.local_embedding_configured,
         settings.cross_encoder_configured,
     )

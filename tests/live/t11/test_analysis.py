@@ -5,7 +5,8 @@ import pytest
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.live.analysis import AnalysisHandler, WindowConsumer
-from app.live.contracts import LiveEvent, TaskSpec
+from app.live.contracts import InputRef, LiveEvent, TaskSpec
+from app.live.orchestration import project
 from app.live.orchestration.budget import BudgetLimits, SharedBudget
 from app.live.storage import SqlEventStore, metadata
 from tests.live.shared.fakes import AS_OF, CONTEXT, DANMAKU as T, SCOPE, Clock
@@ -53,6 +54,31 @@ async def refresh(store, consumer):
     if through > start:
         assert await store.ack("analysis", T, through, start)
     return through
+
+
+async def test_partial_coverage_only_feeds_observed_topics_to_drafts(store):
+    await store.append(msg("a", 410000, text="Redis Redis"))
+    consumer = WindowConsumer(store, SCOPE, T)
+    await refresh(store, consumer)
+    result = await read(store, consumer)
+    assert result.warnings == ("partial_coverage",)
+    draft = TaskSpec(
+        task_id="d",
+        capability="draft",
+        goal="分析弹幕话题，根据话题写两条弹幕",
+        targets=(T,),
+        depends_on=("a1",),
+        inputs=tuple(InputRef(task_id="a1", field=f) for f in ("window", "topics")),
+    )
+    inputs = project(draft, {"a1": result})
+    assert inputs and inputs[0].topics == ("Redis",)
+    assert inputs[0].window == T.model_copy(update={"from_ms": 300000})
+    for goal in ("按话题精确统计数量再写弹幕", "根据话题和情绪写弹幕"):
+        assert project(draft.model_copy(update={"goal": goal}), {"a1": result}) is None
+    degraded = result.model_copy(update={"warnings": ("partial_coverage", "degraded")})
+    assert project(draft, {"a1": degraded}) is None
+    empty = result.typed_output.model_copy(update={"topics": ()})
+    assert project(draft, {"a1": result.model_copy(update={"typed_output": empty})}) is None
 
 
 async def test_temporal_replay_and_retraction(store):

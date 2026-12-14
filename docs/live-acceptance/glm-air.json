@@ -1,0 +1,453 @@
+{
+  "qa": [
+    {
+      "name": "synonym_eviction",
+      "answer": "可核实的直播证据不足。",
+      "warnings": [
+        "partial_coverage",
+        "insufficient_evidence"
+      ],
+      "gold": [
+        "2"
+      ],
+      "citations": [],
+      "valid_citation_fields": true,
+      "exact": false,
+      "additional_gold_cited": [],
+      "observations": [
+        [
+          "hybrid",
+          []
+        ],
+        [
+          "keyword",
+          []
+        ]
+      ],
+      "planner_calls": 1,
+      "model_calls": 1,
+      "tool_calls": 2,
+      "error": "insufficient_evidence",
+      "elapsed_ms": 699.3090999894775,
+      "question": "记忆体逐出",
+      "calls": [
+        {
+          "max_tokens": 160,
+          "usage": {
+            "prompt_tokens": 232,
+            "completion_tokens": 27,
+            "total_tokens": 259
+          },
+          "content": "{\"operation\":\"hybrid\",\"query\":\"记忆体逐出\",\"target\":0}",
+          "ms": 679.71
+        }
+      ],
+      "baseline_exact": false
+    },
+    {
+      "name": "synonym_coalescing",
+      "answer": "可核实的直播证据不足。",
+      "warnings": [
+        "partial_coverage",
+        "insufficient_evidence"
+      ],
+      "gold": [
+        "1"
+      ],
+      "citations": [],
+      "valid_citation_fields": true,
+      "exact": false,
+      "additional_gold_cited": [],
+      "observations": [
+        [
+          "hybrid",
+          []
+        ],
+        [
+          "keyword",
+          []
+        ]
+      ],
+      "planner_calls": 1,
+      "model_calls": 1,
+      "tool_calls": 2,
+      "error": "insufficient_evidence",
+      "elapsed_ms": 559.3056999787223,
+      "question": "consolidate",
+      "calls": [
+        {
+          "max_tokens": 160,
+          "usage": {
+            "prompt_tokens": 230,
+            "completion_tokens": 26,
+            "total_tokens": 256
+          },
+          "content": "{\"operation\":\"hybrid\",\"query\":\"consolidate\",\"target\":0}",
+          "ms": 542.39
+        }
+      ],
+      "baseline_exact": false
+    },
+    {
+      "name": "exact_time",
+      "answer": "场次 501 · 第 480 秒 · 主播转写「所以我不推荐默认开启 Redis」",
+      "warnings": [
+        "degraded"
+      ],
+      "gold": [
+        "4"
+      ],
+      "citations": [
+        "4"
+      ],
+      "valid_citation_fields": true,
+      "exact": true,
+      "additional_gold_cited": [],
+      "observations": [
+        [
+          "keyword",
+          [
+            "4"
+          ]
+        ]
+      ],
+      "planner_calls": 0,
+      "model_calls": 0,
+      "tool_calls": 1,
+      "error": null,
+      "elapsed_ms": 10.35629998659715,
+      "question": "主播何时提到 Redis",
+      "calls": [],
+      "baseline_exact": true
+    },
+    {
+      "name": "explicit_anchor",
+      "answer": "主播不推荐默认开启 Redis\n这里的访问量很小",
+      "warnings": [],
+      "gold": [
+        "3",
+        "4"
+      ],
+      "citations": [
+        "3",
+        "4"
+      ],
+      "valid_citation_fields": true,
+      "exact": true,
+      "additional_gold_cited": [
+        "3"
+      ],
+      "observations": [
+        [
+          "range",
+          [
+            "4"
+          ]
+        ],
+        [
+          "neighbors",
+          [
+            "3"
+          ]
+        ]
+      ],
+      "planner_calls": 0,
+      "model_calls": 2,
+      "tool_calls": 2,
+      "error": null,
+      "elapsed_ms": 1977.0734999910928,
+      "question": "主播第 480 秒为什么不推荐 Redis",
+      "calls": [
+        {
+          "max_tokens": 640,
+          "usage": {
+            "prompt_tokens": 321,
+            "completion_tokens": 148,
+            "total_tokens": 469
+          },
+          "content": "{\"claims\":[{\"text\":\"主播不推荐默认开启 Redis\",\"evidence_ids\":[\"8721a7b3cf251ca02696d586f5602409e2ea2d9cb07b0de52901c6dc40d31e1a\"]},{\"text\":\"这里的访问量很小\",\"evidence_ids\":[\"ed705e124af7caf8acc6d6ca3d3b7ed844d3de8a253bf398a3bde49aab9f6196\"]}]}",
+          "ms": 1476.01
+        },
+        {
+          "max_tokens": 64,
+          "usage": {
+            "prompt_tokens": 404,
+            "completion_tokens": 10,
+            "total_tokens": 414
+          },
+          "content": "{\"supported\":true}",
+          "ms": 477.9
+        }
+      ],
+      "baseline_exact": true
+    },
+    {
+      "name": "two_sources",
+      "answer": "不推荐默认开启 Redis\n部分直播区间缺少覆盖证明。",
+      "warnings": [
+        "partial_coverage",
+        "degraded"
+      ],
+      "gold": [
+        "3",
+        "4",
+        "5"
+      ],
+      "citations": [
+        "4"
+      ],
+      "valid_citation_fields": true,
+      "exact": false,
+      "additional_gold_cited": [],
+      "observations": [
+        [
+          "hybrid",
+          [
+            "4"
+          ]
+        ]
+      ],
+      "planner_calls": 1,
+      "model_calls": 3,
+      "tool_calls": 1,
+      "error": null,
+      "elapsed_ms": 1920.3570999961812,
+      "question": "为什么不推荐「Redis」",
+      "calls": [
+        {
+          "max_tokens": 160,
+          "usage": {
+            "prompt_tokens": 337,
+            "completion_tokens": 10,
+            "total_tokens": 347
+          },
+          "content": "{\"operation\":\"answer\"}",
+          "ms": 413.65
+        },
+        {
+          "max_tokens": 640,
+          "usage": {
+            "prompt_tokens": 242,
+            "completion_tokens": 82,
+            "total_tokens": 324
+          },
+          "content": "{\"claims\":[{\"text\":\"不推荐默认开启 Redis\",\"evidence_ids\":[\"8721a7b3cf251ca02696d586f5602409e2ea2d9cb07b0de52901c6dc40d31e1a\"]}]}",
+          "ms": 892.41
+        },
+        {
+          "max_tokens": 64,
+          "usage": {
+            "prompt_tokens": 268,
+            "completion_tokens": 10,
+            "total_tokens": 278
+          },
+          "content": "{\"supported\":true}",
+          "ms": 579.25
+        }
+      ],
+      "baseline_exact": false
+    },
+    {
+      "name": "reaction_anchor",
+      "answer": "主播在489秒时笑了\n主播在474秒提到这里的访问量很小\n主播在480秒表示不推荐默认开启Redis\n按观众笑声附近的时间查找，弹幕不能证明主播发笑。",
+      "warnings": [
+        "degraded"
+      ],
+      "gold": [
+        "3",
+        "4",
+        "6"
+      ],
+      "citations": [
+        "3",
+        "4",
+        "6"
+      ],
+      "valid_citation_fields": true,
+      "exact": true,
+      "additional_gold_cited": [
+        "3",
+        "4"
+      ],
+      "observations": [
+        [
+          "keyword",
+          [
+            "6"
+          ]
+        ],
+        [
+          "range",
+          [
+            "3",
+            "4"
+          ]
+        ]
+      ],
+      "planner_calls": 0,
+      "model_calls": 2,
+      "tool_calls": 2,
+      "error": null,
+      "elapsed_ms": 2828.3033999905456,
+      "question": "主播刚才为什么突然笑了",
+      "calls": [
+        {
+          "max_tokens": 640,
+          "usage": {
+            "prompt_tokens": 394,
+            "completion_tokens": 230,
+            "total_tokens": 624
+          },
+          "content": "{\"claims\":[{\"text\":\"主播在489秒时笑了\",\"evidence_ids\":[\"cc57e2e9c89f0e705e88a0f60d6076b79337864285555855ae4685b9346a1fa3\"]},{\"text\":\"主播在474秒提到这里的访问量很小\",\"evidence_ids\":[\"ed705e124af7caf8acc6d6ca3d3b7ed844d3de8a253bf398a3bde49aab9f6196\"]},{\"text\":\"主播在480秒表示不推荐默认开启Redis\",\"evidence_ids\":[\"8721a7b3cf251ca02696d586f5602409e2ea2d9cb07b0de52901c6dc40d31e1a\"]}]}",
+          "ms": 2172.74
+        },
+        {
+          "max_tokens": 64,
+          "usage": {
+            "prompt_tokens": 558,
+            "completion_tokens": 10,
+            "total_tokens": 568
+          },
+          "content": "{\"supported\":true}",
+          "ms": 617.49
+        }
+      ],
+      "baseline_exact": true
+    },
+    {
+      "name": "no_transcript",
+      "answer": "可核实的直播证据不足。",
+      "warnings": [
+        "insufficient_evidence"
+      ],
+      "gold": [],
+      "citations": [],
+      "valid_citation_fields": true,
+      "exact": true,
+      "additional_gold_cited": [],
+      "observations": [],
+      "planner_calls": 0,
+      "model_calls": 0,
+      "tool_calls": 0,
+      "error": "insufficient_evidence",
+      "elapsed_ms": 0.016300007700920105,
+      "question": "主播何时提到 Redis",
+      "calls": [],
+      "baseline_exact": true
+    },
+    {
+      "name": "unknown_topic",
+      "answer": "可核实的直播证据不足。",
+      "warnings": [
+        "partial_coverage",
+        "insufficient_evidence"
+      ],
+      "gold": [],
+      "citations": [],
+      "valid_citation_fields": true,
+      "exact": true,
+      "additional_gold_cited": [],
+      "observations": [
+        [
+          "keyword",
+          []
+        ],
+        [
+          "hybrid",
+          []
+        ]
+      ],
+      "planner_calls": 0,
+      "model_calls": 0,
+      "tool_calls": 2,
+      "error": "insufficient_evidence",
+      "elapsed_ms": 14.909899997292086,
+      "question": "主播何时提到 Neptune",
+      "calls": [],
+      "baseline_exact": true
+    },
+    {
+      "name": "past_grant",
+      "answer": "可核实的直播证据不足。",
+      "warnings": [
+        "insufficient_evidence"
+      ],
+      "gold": [],
+      "citations": [],
+      "valid_citation_fields": true,
+      "exact": true,
+      "additional_gold_cited": [],
+      "observations": [],
+      "planner_calls": 0,
+      "model_calls": 0,
+      "tool_calls": 0,
+      "error": "insufficient_evidence",
+      "elapsed_ms": 0.021899992134422064,
+      "question": "主播第 480 秒为什么不推荐 Redis",
+      "calls": [],
+      "baseline_exact": true
+    },
+    {
+      "name": "withdrawn",
+      "answer": "可核实的直播证据不足。",
+      "warnings": [
+        "stale_evidence",
+        "partial_coverage",
+        "insufficient_evidence"
+      ],
+      "gold": [],
+      "citations": [],
+      "valid_citation_fields": true,
+      "exact": true,
+      "additional_gold_cited": [],
+      "observations": [
+        [
+          "keyword",
+          []
+        ],
+        [
+          "hybrid",
+          []
+        ]
+      ],
+      "planner_calls": 0,
+      "model_calls": 0,
+      "tool_calls": 2,
+      "error": "insufficient_evidence",
+      "elapsed_ms": 16.249600012088194,
+      "question": "主播何时提到「撤回关键词」",
+      "calls": [],
+      "baseline_exact": true
+    }
+  ],
+  "qa_calls": 9,
+  "qa_tokens": 3539,
+  "graph": {
+    "status": "ok",
+    "answer": "弹幕共 2 条。Redis\nRedis缓存太强了，秒杀秒加载，爱了爱了\nRedis持久化机制太牛了，数据安全有保障",
+    "calls": [
+      {
+        "max_tokens": 512,
+        "usage": {
+          "prompt_tokens": 245,
+          "completion_tokens": 211,
+          "total_tokens": 456
+        },
+        "content": "{\"analysis\":{\"task_id\":\"a\",\"type\":\"analysis\",\"dependencies\":[],\"input\":{\"source\":\"弹幕\",\"window\":\"最近一周\",\"topics\":[\"热词分析\"]},\"output\":{\"hot_words\":[\"绝绝子\",\"YYDS\",\"破防了\",\"躺平\",\"内卷\"]}},\"draft\":{\"task_id\":\"d\",\"type\":\"draft\",\"dependencies\":[{\"task_id\":\"a\",\"field\":\"hot_words\"}],\"input\":{\"source\":\"弹幕\",\"count\":2},\"output\":{\"danmaku\":[\"这个操作太绝绝子了，直接封神！\",\"这波操作YYDS，学到了学到了！\"]}}}",
+        "ms": 2015.09
+      },
+      {
+        "max_tokens": 800,
+        "usage": {
+          "prompt_tokens": 225,
+          "completion_tokens": 47,
+          "total_tokens": 272
+        },
+        "content": "{\"candidates\":[\"Redis缓存太强了，秒杀秒加载，爱了爱了\",\"Redis持久化机制太牛了，数据安全有保障\"]}",
+        "ms": 777.22
+      }
+    ]
+  },
+  "stream": "直播测试成功",
+  "model": "glm-4.5-air"
+}

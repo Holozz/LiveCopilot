@@ -35,6 +35,9 @@ services:
       QDRANT_URL: ""
       APP_ENV: production
       LOG_LEVEL: INFO
+      LLM_PROVIDER: ${LLM_PROVIDER:-deepseek}
+      GLM_API_KEY: ${GLM_API_KEY:-}
+      GLM_MODEL: ${GLM_MODEL:-glm-4.5-air}
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       LOCAL_EMBEDDING_ENABLED: ${LOCAL_EMBEDDING_ENABLED:-true}
       CROSS_ENCODER_ENABLED: ${CROSS_ENCODER_ENABLED:-true}

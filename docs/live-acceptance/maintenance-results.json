@@ -1,0 +1,30 @@
+[
+  {
+    "existing": 1000,
+    "added": 100,
+    "verified": 1100,
+    "rebuild_ms": 50.08,
+    "unified_write_ms": 853.28
+  },
+  {
+    "existing": 10000,
+    "added": 100,
+    "verified": 10100,
+    "rebuild_ms": 295.8,
+    "unified_write_ms": 822.68
+  },
+  {
+    "existing": 50000,
+    "added": 100,
+    "verified": 50100,
+    "rebuild_ms": 2368.34,
+    "unified_write_ms": 713.42
+  },
+  {
+    "existing": 100000,
+    "added": 100,
+    "verified": 100100,
+    "rebuild_ms": 4333.92,
+    "unified_write_ms": 782.83
+  }
+]

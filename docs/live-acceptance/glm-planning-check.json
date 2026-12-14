@@ -1,0 +1,1280 @@
+{
+  "rows": [
+    {
+      "case": {
+        "id": "game",
+        "group": "expansion",
+        "message": "主播何时提到通关奖励？顺便告诉我观众刷得最频繁的词。",
+        "tasks": [
+          "analysis",
+          "qa"
+        ]
+      },
+      "template": {
+        "id": "game",
+        "group": "expansion",
+        "passed": false,
+        "failed": [
+          "tasks",
+          "complete"
+        ],
+        "status": "ok",
+        "statuses": {
+          "qa": "ok"
+        },
+        "calls": [
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 4.753
+      },
+      "glm": {
+        "id": "game",
+        "group": "expansion",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          987
+        ],
+        "ms": 570.268
+      },
+      "new_calls": [
+        {
+          "max_tokens": 512,
+          "usage": {
+            "prompt_tokens": 266,
+            "completion_tokens": 15,
+            "total_tokens": 281
+          },
+          "content": "{\"additional_capabilities\":[\"analysis\"]}",
+          "ms": 564.47
+        }
+      ],
+      "once": {
+        "id": "game",
+        "group": "expansion",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          987
+        ],
+        "ms": 4.953
+      }
+    },
+    {
+      "case": {
+        "id": "food",
+        "group": "expansion",
+        "message": "统计弹幕热词，同时找一下主播几分几秒放了盐。",
+        "tasks": [
+          "analysis",
+          "qa"
+        ]
+      },
+      "template": {
+        "id": "food",
+        "group": "expansion",
+        "passed": false,
+        "failed": [
+          "tasks",
+          "complete"
+        ],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok"
+        },
+        "calls": [
+          "analysis"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 4.268
+      },
+      "glm": {
+        "id": "food",
+        "group": "expansion",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          987
+        ],
+        "ms": 491.348
+      },
+      "new_calls": [
+        {
+          "max_tokens": 512,
+          "usage": {
+            "prompt_tokens": 266,
+            "completion_tokens": 15,
+            "total_tokens": 281
+          },
+          "content": "{\"additional_capabilities\":[\"qa\"]}",
+          "ms": 487.09
+        }
+      ],
+      "once": {
+        "id": "food",
+        "group": "expansion",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          987
+        ],
+        "ms": 2.714
+      }
+    },
+    {
+      "case": {
+        "id": "music",
+        "group": "expansion",
+        "message": "分析观众讨论什么，再帮我来两条能接上话的弹幕。",
+        "tasks": [
+          "analysis",
+          "draft"
+        ],
+        "fields": [
+          "a.window",
+          "a.topics"
+        ],
+        "count": 2
+      },
+      "template": {
+        "id": "music",
+        "group": "expansion",
+        "passed": false,
+        "failed": [
+          "tasks",
+          "inputs",
+          "count",
+          "complete"
+        ],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok"
+        },
+        "calls": [
+          "analysis"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 3.145
+      },
+      "glm": {
+        "id": "music",
+        "group": "expansion",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "draft"
+        ],
+        "inputs": [
+          "a.window",
+          "a.topics"
+        ],
+        "count": 2,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          990
+        ],
+        "ms": 399.019
+      },
+      "new_calls": [
+        {
+          "max_tokens": 512,
+          "usage": {
+            "prompt_tokens": 267,
+            "completion_tokens": 15,
+            "total_tokens": 282
+          },
+          "content": "{\"additional_capabilities\":[\"draft\"]}",
+          "ms": 395.45
+        }
+      ],
+      "once": {
+        "id": "music",
+        "group": "expansion",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "draft"
+        ],
+        "inputs": [
+          "a.window",
+          "a.topics"
+        ],
+        "count": 2,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          990
+        ],
+        "ms": 3.501
+      }
+    },
+    {
+      "case": {
+        "id": "weather",
+        "group": "expansion",
+        "message": "主播何时提到下雨？接着给我来一条关于这件事的互动弹幕。",
+        "tasks": [
+          "qa",
+          "draft"
+        ],
+        "fields": [
+          "q.claims"
+        ],
+        "count": 1
+      },
+      "template": {
+        "id": "weather",
+        "group": "expansion",
+        "passed": false,
+        "failed": [
+          "tasks",
+          "inputs",
+          "count",
+          "complete"
+        ],
+        "status": "ok",
+        "statuses": {
+          "qa": "ok"
+        },
+        "calls": [
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 3.152
+      },
+      "glm": {
+        "id": "weather",
+        "group": "expansion",
+        "passed": false,
+        "failed": [
+          "tasks",
+          "inputs",
+          "complete"
+        ],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa",
+          "draft"
+        ],
+        "inputs": [
+          "a.window",
+          "a.topics",
+          "q.claims"
+        ],
+        "count": 1,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          990
+        ],
+        "ms": 529.779
+      },
+      "new_calls": [
+        {
+          "max_tokens": 512,
+          "usage": {
+            "prompt_tokens": 266,
+            "completion_tokens": 18,
+            "total_tokens": 284
+          },
+          "content": "{\"additional_capabilities\":[\"analysis\",\"draft\"]}",
+          "ms": 524.64
+        }
+      ],
+      "once": {
+        "id": "weather",
+        "group": "expansion",
+        "passed": false,
+        "failed": [
+          "tasks",
+          "inputs",
+          "complete"
+        ],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa",
+          "draft"
+        ],
+        "inputs": [
+          "a.window",
+          "a.topics",
+          "q.claims"
+        ],
+        "count": 1,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          990
+        ],
+        "ms": 5.138
+      }
+    },
+    {
+      "case": {
+        "id": "topic",
+        "group": "routine",
+        "message": "分析大家讨论什么，按话题写两条有趣的弹幕。",
+        "tasks": [
+          "analysis",
+          "draft"
+        ],
+        "fields": [
+          "a.window",
+          "a.topics"
+        ],
+        "count": 2
+      },
+      "template": {
+        "id": "topic",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "draft"
+        ],
+        "inputs": [
+          "a.window",
+          "a.topics"
+        ],
+        "count": 2,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 3.881
+      },
+      "glm": {
+        "id": "topic",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "draft"
+        ],
+        "inputs": [
+          "a.window",
+          "a.topics"
+        ],
+        "count": 2,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          1088
+        ],
+        "ms": 1011.123
+      },
+      "new_calls": [
+        {
+          "max_tokens": 512,
+          "usage": {
+            "prompt_tokens": 302,
+            "completion_tokens": 64,
+            "total_tokens": 366
+          },
+          "content": "{\"dependencies\":{\"a\":[],\"d\":[{\"task_id\":\"a\",\"field\":\"window\"},{\"task_id\":\"a\",\"field\":\"topics\"}]}}",
+          "ms": 1007.56
+        }
+      ],
+      "once": {
+        "id": "topic",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "draft"
+        ],
+        "inputs": [
+          "a.window",
+          "a.topics"
+        ],
+        "count": 2,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          1088
+        ],
+        "ms": 3.531
+      }
+    },
+    {
+      "case": {
+        "id": "independent",
+        "group": "routine",
+        "message": "统计最近的弹幕数量，另外写一条感谢观众的弹幕。",
+        "tasks": [
+          "analysis",
+          "draft"
+        ],
+        "count": 1
+      },
+      "template": {
+        "id": "independent",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "draft"
+        ],
+        "inputs": [],
+        "count": 1,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 3.12
+      },
+      "glm": {
+        "id": "independent",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "draft"
+        ],
+        "inputs": [],
+        "count": 1,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          1022
+        ],
+        "ms": 571.214
+      },
+      "new_calls": [
+        {
+          "max_tokens": 512,
+          "usage": {
+            "prompt_tokens": 277,
+            "completion_tokens": 24,
+            "total_tokens": 301
+          },
+          "content": "{\"dependencies\":{\"a\":[],\"d\":[]}}",
+          "ms": 566.57
+        }
+      ],
+      "once": {
+        "id": "independent",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "draft"
+        ],
+        "inputs": [],
+        "count": 1,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          1022
+        ],
+        "ms": 3.076
+      }
+    },
+    {
+      "case": {
+        "id": "story",
+        "group": "routine",
+        "message": "总结主播介绍的旅行安排，顺便列出发车时间。",
+        "tasks": [
+          "qa"
+        ]
+      },
+      "template": {
+        "id": "story",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "qa": "ok"
+        },
+        "calls": [
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 2.916
+      },
+      "glm": {
+        "id": "story",
+        "group": "routine",
+        "passed": false,
+        "failed": [
+          "tasks",
+          "complete"
+        ],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          972
+        ],
+        "ms": 498.586
+      },
+      "new_calls": [
+        {
+          "max_tokens": 512,
+          "usage": {
+            "prompt_tokens": 262,
+            "completion_tokens": 15,
+            "total_tokens": 277
+          },
+          "content": "{\"additional_capabilities\":[\"analysis\"]}",
+          "ms": 495.23
+        }
+      ],
+      "once": {
+        "id": "story",
+        "group": "routine",
+        "passed": false,
+        "failed": [
+          "tasks",
+          "complete"
+        ],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          972
+        ],
+        "ms": 3.749
+      }
+    },
+    {
+      "case": {
+        "id": "music_time",
+        "group": "routine",
+        "message": "主播何时开始唱歌？同时分析弹幕热词。",
+        "tasks": [
+          "analysis",
+          "qa"
+        ]
+      },
+      "template": {
+        "id": "music_time",
+        "group": "routine",
+        "passed": true,
+        "failed": [],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa"
+        ],
+        "inputs": [],
+        "count": 0,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [],
+        "ms": 3.219
+      },
+      "glm": {
+        "id": "music_time",
+        "group": "routine",
+        "passed": false,
+        "failed": [
+          "tasks",
+          "inputs",
+          "count",
+          "complete"
+        ],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa",
+          "draft"
+        ],
+        "inputs": [
+          "a.window",
+          "a.topics"
+        ],
+        "count": 1,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          1001
+        ],
+        "ms": 494.566
+      },
+      "new_calls": [
+        {
+          "max_tokens": 512,
+          "usage": {
+            "prompt_tokens": 275,
+            "completion_tokens": 15,
+            "total_tokens": 290
+          },
+          "content": "{\"additional_capabilities\":[\"draft\"]}",
+          "ms": 490.42
+        }
+      ],
+      "once": {
+        "id": "music_time",
+        "group": "routine",
+        "passed": false,
+        "failed": [
+          "tasks",
+          "inputs",
+          "count",
+          "complete"
+        ],
+        "status": "ok",
+        "statuses": {
+          "analysis": "ok",
+          "qa": "ok",
+          "draft": "ok"
+        },
+        "calls": [
+          "analysis",
+          "qa",
+          "draft"
+        ],
+        "inputs": [
+          "a.window",
+          "a.topics"
+        ],
+        "count": 1,
+        "trace": [
+          [
+            "route",
+            "started"
+          ],
+          [
+            "analysis",
+            "started"
+          ],
+          [
+            "analysis",
+            "completed"
+          ],
+          [
+            "qa",
+            "started"
+          ],
+          [
+            "qa",
+            "completed"
+          ],
+          [
+            "draft",
+            "started"
+          ],
+          [
+            "draft",
+            "completed"
+          ]
+        ],
+        "planner_bytes": [
+          1001
+        ],
+        "ms": 3.71
+      }
+    }
+  ],
+  "requests": 8,
+  "tokens": 2362,
+  "model": "glm-4.5-air"
+}

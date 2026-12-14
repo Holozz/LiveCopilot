@@ -1,0 +1,8 @@
+{"id":"game","group":"expansion","message":"主播何时提到通关奖励？顺便告诉我观众刷得最频繁的词。","tasks":["analysis","qa"]}
+{"id":"food","group":"expansion","message":"统计弹幕热词，同时找一下主播几分几秒放了盐。","tasks":["analysis","qa"]}
+{"id":"music","group":"expansion","message":"分析观众讨论什么，再帮我来两条能接上话的弹幕。","tasks":["analysis","draft"],"fields":["a.window","a.topics"],"count":2}
+{"id":"weather","group":"expansion","message":"主播何时提到下雨？接着给我来一条关于这件事的互动弹幕。","tasks":["qa","draft"],"fields":["q.claims"],"count":1}
+{"id":"topic","group":"routine","message":"分析大家讨论什么，按话题写两条有趣的弹幕。","tasks":["analysis","draft"],"fields":["a.window","a.topics"],"count":2}
+{"id":"independent","group":"routine","message":"统计最近的弹幕数量，另外写一条感谢观众的弹幕。","tasks":["analysis","draft"],"count":1}
+{"id":"story","group":"routine","message":"总结主播介绍的旅行安排，顺便列出发车时间。","tasks":["qa"]}
+{"id":"music_time","group":"routine","message":"主播何时开始唱歌？同时分析弹幕热词。","tasks":["analysis","qa"]}

@@ -32,7 +32,7 @@ from app.live.orchestration.budget import BudgetLimits, SharedBudget
 from app.live.qa import QuestionHandler
 from app.live.retrieval import LiveRetrieval
 from app.live.storage import SqlEventStore, metadata
-from app.providers.base import LLMResponse
+from app.providers.base import LLMProvider, LLMResponse
 from app.providers.fake import OfflineLLMProvider
 
 NOW = datetime(2026, 12, 13, tzinfo=UTC)
@@ -158,7 +158,9 @@ class ObservedRetrieval(LiveRetrieval):
         return page
 
 
-async def run_case(store: SqlEventStore, case: Case, scripted: bool) -> dict:
+async def run_case(
+    store: SqlEventStore, case: Case, scripted: bool, *, provider: LLMProvider | None = None
+) -> dict:
     scope = AccessScope(
         principal_id="17",
         authz_version="replay",
@@ -172,7 +174,7 @@ async def run_case(store: SqlEventStore, case: Case, scripted: bool) -> dict:
     retrieval = ObservedRetrieval(store)
     model = ScriptedModel(case) if scripted else None
     budget = SharedBudget(BudgetLimits())
-    handler = QuestionHandler(retrieval, store, model)
+    handler = QuestionHandler(retrieval, store, provider if provider is not None else model)
     start = perf_counter()
     result = await handler(task, context, (), budget)
     elapsed = (perf_counter() - start) * 1000
@@ -202,6 +204,8 @@ async def run_case(store: SqlEventStore, case: Case, scripted: bool) -> dict:
     first = set(retrieval.observations[0][1]) if retrieval.observations else set()
     return {
         "name": case.name,
+        "answer": getattr(result.typed_output, "text", None),
+        "warnings": list(result.warnings),
         "gold": sorted(gold),
         "citations": sorted(citations),
         "valid_citation_fields": valid,

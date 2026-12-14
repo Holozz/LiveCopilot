@@ -1,0 +1,2518 @@
+{
+  "tokenizer_sha256": "48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26",
+  "runs": [
+    {
+      "size": 12,
+      "builds": [
+        {
+          "selects": 13,
+          "range_calls": 1,
+          "range_rows": 12,
+          "verified_rows": 0,
+          "snapshots": 0
+        },
+        {
+          "selects": 13,
+          "range_calls": 1,
+          "range_rows": 12,
+          "verified_rows": 0,
+          "snapshots": 0
+        },
+        {
+          "selects": 13,
+          "range_calls": 1,
+          "range_rows": 11,
+          "verified_rows": 0,
+          "snapshots": 0
+        },
+        {
+          "selects": 13,
+          "range_calls": 1,
+          "range_rows": 12,
+          "verified_rows": 0,
+          "snapshots": 0
+        }
+      ],
+      "rows": [
+        {
+          "size": 12,
+          "phase": "cold",
+          "expected": 12,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 12,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                1
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 12,
+            "range_calls": 1,
+            "range_rows": 12,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                1
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          }
+        },
+        {
+          "size": 12,
+          "phase": "warm",
+          "expected": 12,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 12,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                1
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 8,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 3,
+            "snapshots": 1,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                1
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "prompts": {
+            "all": {
+              "bytes": [
+                1123
+              ],
+              "peak_bytes": 1123,
+              "total_bytes": 1123,
+              "tokens": [
+                474
+              ],
+              "peak_tokens": 474,
+              "total_tokens": 474
+            },
+            "tail": {
+              "bytes": [
+                995
+              ],
+              "peak_bytes": 995,
+              "total_bytes": 995,
+              "tokens": [
+                410
+              ],
+              "peak_tokens": 410,
+              "total_tokens": 410
+            },
+            "projected": {
+              "bytes": [
+                719
+              ],
+              "peak_bytes": 719,
+              "total_bytes": 719,
+              "tokens": [
+                275
+              ],
+              "peak_tokens": 275,
+              "total_tokens": 275
+            }
+          },
+          "second_in_tail": false
+        },
+        {
+          "size": 12,
+          "phase": "retry",
+          "expected": 12,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 12,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                1
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 2
+          },
+          "jit": {
+            "selects": 8,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 3,
+            "snapshots": 1,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                1
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 2
+          },
+          "prompts": {
+            "all": {
+              "bytes": [
+                1123,
+                1155
+              ],
+              "peak_bytes": 1155,
+              "total_bytes": 2278,
+              "tokens": [
+                474,
+                491
+              ],
+              "peak_tokens": 491,
+              "total_tokens": 965
+            },
+            "tail": {
+              "bytes": [
+                995,
+                1027
+              ],
+              "peak_bytes": 1027,
+              "total_bytes": 2022,
+              "tokens": [
+                410,
+                427
+              ],
+              "peak_tokens": 427,
+              "total_tokens": 837
+            },
+            "projected": {
+              "bytes": [
+                719,
+                751
+              ],
+              "peak_bytes": 751,
+              "total_bytes": 1470,
+              "tokens": [
+                275,
+                292
+              ],
+              "peak_tokens": 292,
+              "total_tokens": 567
+            }
+          },
+          "second_in_tail": false
+        },
+        {
+          "size": 12,
+          "phase": "shift",
+          "expected": 9,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 9,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "4",
+                1
+              ],
+              [
+                "5",
+                1
+              ],
+              [
+                "6",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 12,
+            "range_calls": 1,
+            "range_rows": 9,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "4",
+                1
+              ],
+              [
+                "5",
+                1
+              ],
+              [
+                "6",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          }
+        },
+        {
+          "size": 12,
+          "phase": "edit",
+          "expected": 12,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 12,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                2
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 12,
+            "range_calls": 1,
+            "range_rows": 12,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                2
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          }
+        },
+        {
+          "size": 12,
+          "phase": "delete",
+          "expected": 11,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 11,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                2
+              ],
+              [
+                "3",
+                1
+              ],
+              [
+                "4",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 12,
+            "range_calls": 1,
+            "range_rows": 11,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                2
+              ],
+              [
+                "3",
+                1
+              ],
+              [
+                "4",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          }
+        },
+        {
+          "size": 12,
+          "phase": "late",
+          "expected": 12,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 12,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "0",
+                1
+              ],
+              [
+                "1",
+                2
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 12,
+            "range_calls": 1,
+            "range_rows": 12,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "0",
+                1
+              ],
+              [
+                "1",
+                2
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          }
+        },
+        {
+          "size": 12,
+          "phase": "refreshed",
+          "expected": 12,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 12,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "0",
+                1
+              ],
+              [
+                "1",
+                2
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 8,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 3,
+            "snapshots": 1,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "0",
+                1
+              ],
+              [
+                "1",
+                2
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          }
+        }
+      ],
+      "details": {
+        "prefetch": {
+          "selects": 3,
+          "range_calls": 0,
+          "range_rows": 0,
+          "verified_rows": 3,
+          "snapshots": 0
+        },
+        "none": {
+          "eager_use": {
+            "selects": 0,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "jit": {
+            "selects": 0,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "ok": true
+        },
+        "second": {
+          "eager_use": {
+            "selects": 2,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "jit": {
+            "selects": 1,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 1,
+            "snapshots": 0
+          },
+          "ok": true
+        },
+        "all": {
+          "eager_use": {
+            "selects": 2,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "jit": {
+            "selects": 1,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 3,
+            "snapshots": 0
+          },
+          "ok": true
+        },
+        "edit": {
+          "eager_use": {
+            "selects": 3,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "jit": {
+            "selects": 1,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "ok": true
+        },
+        "delete": {
+          "eager_use": {
+            "selects": 3,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "jit": {
+            "selects": 1,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "ok": true
+        }
+      }
+    },
+    {
+      "size": 120,
+      "builds": [
+        {
+          "selects": 13,
+          "range_calls": 1,
+          "range_rows": 120,
+          "verified_rows": 0,
+          "snapshots": 0
+        },
+        {
+          "selects": 13,
+          "range_calls": 1,
+          "range_rows": 120,
+          "verified_rows": 0,
+          "snapshots": 0
+        },
+        {
+          "selects": 13,
+          "range_calls": 1,
+          "range_rows": 119,
+          "verified_rows": 0,
+          "snapshots": 0
+        },
+        {
+          "selects": 13,
+          "range_calls": 1,
+          "range_rows": 120,
+          "verified_rows": 0,
+          "snapshots": 0
+        }
+      ],
+      "rows": [
+        {
+          "size": 120,
+          "phase": "cold",
+          "expected": 120,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 120,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                1
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 12,
+            "range_calls": 1,
+            "range_rows": 120,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                1
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          }
+        },
+        {
+          "size": 120,
+          "phase": "warm",
+          "expected": 120,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 120,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                1
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 8,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 3,
+            "snapshots": 1,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                1
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "prompts": {
+            "all": {
+              "bytes": [
+                4837
+              ],
+              "peak_bytes": 4837,
+              "total_bytes": 4837,
+              "tokens": [
+                2202
+              ],
+              "peak_tokens": 2202,
+              "total_tokens": 2202
+            },
+            "tail": {
+              "bytes": [
+                1021
+              ],
+              "peak_bytes": 1021,
+              "total_bytes": 1021,
+              "tokens": [
+                410
+              ],
+              "peak_tokens": 410,
+              "total_tokens": 410
+            },
+            "projected": {
+              "bytes": [
+                719
+              ],
+              "peak_bytes": 719,
+              "total_bytes": 719,
+              "tokens": [
+                275
+              ],
+              "peak_tokens": 275,
+              "total_tokens": 275
+            }
+          },
+          "second_in_tail": false
+        },
+        {
+          "size": 120,
+          "phase": "retry",
+          "expected": 120,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 120,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                1
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 2
+          },
+          "jit": {
+            "selects": 8,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 3,
+            "snapshots": 1,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                1
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 2
+          },
+          "prompts": {
+            "all": {
+              "bytes": [
+                4837,
+                4869
+              ],
+              "peak_bytes": 4869,
+              "total_bytes": 9706,
+              "tokens": [
+                2202,
+                2219
+              ],
+              "peak_tokens": 2219,
+              "total_tokens": 4421
+            },
+            "tail": {
+              "bytes": [
+                1021,
+                1053
+              ],
+              "peak_bytes": 1053,
+              "total_bytes": 2074,
+              "tokens": [
+                410,
+                427
+              ],
+              "peak_tokens": 427,
+              "total_tokens": 837
+            },
+            "projected": {
+              "bytes": [
+                719,
+                751
+              ],
+              "peak_bytes": 751,
+              "total_bytes": 1470,
+              "tokens": [
+                275,
+                292
+              ],
+              "peak_tokens": 292,
+              "total_tokens": 567
+            }
+          },
+          "second_in_tail": false
+        },
+        {
+          "size": 120,
+          "phase": "shift",
+          "expected": 117,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 117,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "4",
+                1
+              ],
+              [
+                "5",
+                1
+              ],
+              [
+                "6",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 12,
+            "range_calls": 1,
+            "range_rows": 117,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "4",
+                1
+              ],
+              [
+                "5",
+                1
+              ],
+              [
+                "6",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          }
+        },
+        {
+          "size": 120,
+          "phase": "edit",
+          "expected": 120,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 120,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                2
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 12,
+            "range_calls": 1,
+            "range_rows": 120,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                2
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          }
+        },
+        {
+          "size": 120,
+          "phase": "delete",
+          "expected": 119,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 119,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                2
+              ],
+              [
+                "3",
+                1
+              ],
+              [
+                "4",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 12,
+            "range_calls": 1,
+            "range_rows": 119,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                2
+              ],
+              [
+                "3",
+                1
+              ],
+              [
+                "4",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          }
+        },
+        {
+          "size": 120,
+          "phase": "late",
+          "expected": 120,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 120,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "0",
+                1
+              ],
+              [
+                "1",
+                2
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 12,
+            "range_calls": 1,
+            "range_rows": 120,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "0",
+                1
+              ],
+              [
+                "1",
+                2
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          }
+        },
+        {
+          "size": 120,
+          "phase": "refreshed",
+          "expected": 120,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 120,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "0",
+                1
+              ],
+              [
+                "1",
+                2
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 8,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 3,
+            "snapshots": 1,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "0",
+                1
+              ],
+              [
+                "1",
+                2
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          }
+        }
+      ],
+      "details": {
+        "prefetch": {
+          "selects": 3,
+          "range_calls": 0,
+          "range_rows": 0,
+          "verified_rows": 3,
+          "snapshots": 0
+        },
+        "none": {
+          "eager_use": {
+            "selects": 0,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "jit": {
+            "selects": 0,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "ok": true
+        },
+        "second": {
+          "eager_use": {
+            "selects": 2,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "jit": {
+            "selects": 1,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 1,
+            "snapshots": 0
+          },
+          "ok": true
+        },
+        "all": {
+          "eager_use": {
+            "selects": 2,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "jit": {
+            "selects": 1,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 3,
+            "snapshots": 0
+          },
+          "ok": true
+        },
+        "edit": {
+          "eager_use": {
+            "selects": 3,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "jit": {
+            "selects": 1,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "ok": true
+        },
+        "delete": {
+          "eager_use": {
+            "selects": 3,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "jit": {
+            "selects": 1,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "ok": true
+        }
+      }
+    },
+    {
+      "size": 960,
+      "builds": [
+        {
+          "selects": 28,
+          "range_calls": 4,
+          "range_rows": 960,
+          "verified_rows": 0,
+          "snapshots": 0
+        },
+        {
+          "selects": 25,
+          "range_calls": 4,
+          "range_rows": 960,
+          "verified_rows": 0,
+          "snapshots": 0
+        },
+        {
+          "selects": 25,
+          "range_calls": 4,
+          "range_rows": 959,
+          "verified_rows": 0,
+          "snapshots": 0
+        },
+        {
+          "selects": 25,
+          "range_calls": 4,
+          "range_rows": 960,
+          "verified_rows": 0,
+          "snapshots": 0
+        }
+      ],
+      "rows": [
+        {
+          "size": 960,
+          "phase": "cold",
+          "expected": 960,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 960,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                1
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 12,
+            "range_calls": 1,
+            "range_rows": 960,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                1
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          }
+        },
+        {
+          "size": 960,
+          "phase": "warm",
+          "expected": 960,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 960,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                1
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 8,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 3,
+            "snapshots": 1,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                1
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "prompts": {
+            "all": {
+              "bytes": [
+                35077
+              ],
+              "peak_bytes": 35077,
+              "total_bytes": 35077,
+              "tokens": [
+                16424
+              ],
+              "peak_tokens": 16424,
+              "total_tokens": 16424
+            },
+            "tail": {
+              "bytes": [
+                1021
+              ],
+              "peak_bytes": 1021,
+              "total_bytes": 1021,
+              "tokens": [
+                424
+              ],
+              "peak_tokens": 424,
+              "total_tokens": 424
+            },
+            "projected": {
+              "bytes": [
+                719
+              ],
+              "peak_bytes": 719,
+              "total_bytes": 719,
+              "tokens": [
+                275
+              ],
+              "peak_tokens": 275,
+              "total_tokens": 275
+            }
+          },
+          "second_in_tail": false
+        },
+        {
+          "size": 960,
+          "phase": "retry",
+          "expected": 960,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 960,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                1
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 2
+          },
+          "jit": {
+            "selects": 8,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 3,
+            "snapshots": 1,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                1
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 2
+          },
+          "prompts": {
+            "all": {
+              "bytes": [
+                35077,
+                35109
+              ],
+              "peak_bytes": 35109,
+              "total_bytes": 70186,
+              "tokens": [
+                16424,
+                16441
+              ],
+              "peak_tokens": 16441,
+              "total_tokens": 32865
+            },
+            "tail": {
+              "bytes": [
+                1021,
+                1053
+              ],
+              "peak_bytes": 1053,
+              "total_bytes": 2074,
+              "tokens": [
+                424,
+                441
+              ],
+              "peak_tokens": 441,
+              "total_tokens": 865
+            },
+            "projected": {
+              "bytes": [
+                719,
+                751
+              ],
+              "peak_bytes": 751,
+              "total_bytes": 1470,
+              "tokens": [
+                275,
+                292
+              ],
+              "peak_tokens": 292,
+              "total_tokens": 567
+            }
+          },
+          "second_in_tail": false
+        },
+        {
+          "size": 960,
+          "phase": "shift",
+          "expected": 957,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 957,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "4",
+                1
+              ],
+              [
+                "5",
+                1
+              ],
+              [
+                "6",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 12,
+            "range_calls": 1,
+            "range_rows": 957,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "4",
+                1
+              ],
+              [
+                "5",
+                1
+              ],
+              [
+                "6",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          }
+        },
+        {
+          "size": 960,
+          "phase": "edit",
+          "expected": 960,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 960,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                2
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 12,
+            "range_calls": 1,
+            "range_rows": 960,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                2
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          }
+        },
+        {
+          "size": 960,
+          "phase": "delete",
+          "expected": 959,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 959,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                2
+              ],
+              [
+                "3",
+                1
+              ],
+              [
+                "4",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 12,
+            "range_calls": 1,
+            "range_rows": 959,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                2
+              ],
+              [
+                "3",
+                1
+              ],
+              [
+                "4",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          }
+        },
+        {
+          "size": 960,
+          "phase": "late",
+          "expected": 960,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 960,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "0",
+                1
+              ],
+              [
+                "1",
+                2
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 12,
+            "range_calls": 1,
+            "range_rows": 960,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "0",
+                1
+              ],
+              [
+                "1",
+                2
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          }
+        },
+        {
+          "size": 960,
+          "phase": "refreshed",
+          "expected": 960,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 960,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "0",
+                1
+              ],
+              [
+                "1",
+                2
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 8,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 3,
+            "snapshots": 1,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "0",
+                1
+              ],
+              [
+                "1",
+                2
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          }
+        }
+      ],
+      "details": {
+        "prefetch": {
+          "selects": 3,
+          "range_calls": 0,
+          "range_rows": 0,
+          "verified_rows": 3,
+          "snapshots": 0
+        },
+        "none": {
+          "eager_use": {
+            "selects": 0,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "jit": {
+            "selects": 0,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "ok": true
+        },
+        "second": {
+          "eager_use": {
+            "selects": 2,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "jit": {
+            "selects": 1,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 1,
+            "snapshots": 0
+          },
+          "ok": true
+        },
+        "all": {
+          "eager_use": {
+            "selects": 2,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "jit": {
+            "selects": 1,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 3,
+            "snapshots": 0
+          },
+          "ok": true
+        },
+        "edit": {
+          "eager_use": {
+            "selects": 3,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "jit": {
+            "selects": 1,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "ok": true
+        },
+        "delete": {
+          "eager_use": {
+            "selects": 3,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "jit": {
+            "selects": 1,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "ok": true
+        }
+      }
+    },
+    {
+      "size": 1001,
+      "builds": [
+        {
+          "selects": 28,
+          "range_calls": 4,
+          "range_rows": 1001,
+          "verified_rows": 0,
+          "snapshots": 0
+        },
+        {
+          "selects": 25,
+          "range_calls": 4,
+          "range_rows": 1001,
+          "verified_rows": 0,
+          "snapshots": 0
+        },
+        {
+          "selects": 25,
+          "range_calls": 4,
+          "range_rows": 1000,
+          "verified_rows": 0,
+          "snapshots": 0
+        },
+        {
+          "selects": 25,
+          "range_calls": 4,
+          "range_rows": 1001,
+          "verified_rows": 0,
+          "snapshots": 0
+        }
+      ],
+      "rows": [
+        {
+          "size": 1001,
+          "phase": "cold",
+          "expected": 1001,
+          "scan": {
+            "selects": 6,
+            "range_calls": 1,
+            "range_rows": 1000,
+            "verified_rows": 0,
+            "snapshots": 0,
+            "ok": false,
+            "status": "unavailable",
+            "refs": [],
+            "warnings": [
+              "partial_coverage"
+            ],
+            "calls": 0
+          },
+          "jit": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 1000,
+            "verified_rows": 0,
+            "snapshots": 0,
+            "ok": false,
+            "status": "unavailable",
+            "refs": [],
+            "warnings": [
+              "partial_coverage"
+            ],
+            "calls": 0
+          }
+        },
+        {
+          "size": 1001,
+          "phase": "warm",
+          "expected": 1001,
+          "scan": {
+            "selects": 6,
+            "range_calls": 1,
+            "range_rows": 1000,
+            "verified_rows": 0,
+            "snapshots": 0,
+            "ok": false,
+            "status": "unavailable",
+            "refs": [],
+            "warnings": [
+              "partial_coverage"
+            ],
+            "calls": 0
+          },
+          "jit": {
+            "selects": 8,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 3,
+            "snapshots": 1,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                1
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "prompts": {
+            "all": {
+              "bytes": [
+                36557
+              ],
+              "peak_bytes": 36557,
+              "total_bytes": 36557,
+              "tokens": [
+                17144
+              ],
+              "peak_tokens": 17144,
+              "total_tokens": 17144
+            },
+            "tail": {
+              "bytes": [
+                1025
+              ],
+              "peak_bytes": 1025,
+              "total_bytes": 1025,
+              "tokens": [
+                418
+              ],
+              "peak_tokens": 418,
+              "total_tokens": 418
+            },
+            "projected": {
+              "bytes": [
+                719
+              ],
+              "peak_bytes": 719,
+              "total_bytes": 719,
+              "tokens": [
+                275
+              ],
+              "peak_tokens": 275,
+              "total_tokens": 275
+            }
+          },
+          "second_in_tail": false
+        },
+        {
+          "size": 1001,
+          "phase": "retry",
+          "expected": 1001,
+          "scan": {
+            "selects": 6,
+            "range_calls": 1,
+            "range_rows": 1000,
+            "verified_rows": 0,
+            "snapshots": 0,
+            "ok": false,
+            "status": "unavailable",
+            "refs": [],
+            "warnings": [
+              "partial_coverage"
+            ],
+            "calls": 0
+          },
+          "jit": {
+            "selects": 8,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 3,
+            "snapshots": 1,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                1
+              ],
+              [
+                "2",
+                1
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 2
+          },
+          "prompts": {
+            "all": {
+              "bytes": [
+                36557,
+                36589
+              ],
+              "peak_bytes": 36589,
+              "total_bytes": 73146,
+              "tokens": [
+                17144,
+                17161
+              ],
+              "peak_tokens": 17161,
+              "total_tokens": 34305
+            },
+            "tail": {
+              "bytes": [
+                1025,
+                1057
+              ],
+              "peak_bytes": 1057,
+              "total_bytes": 2082,
+              "tokens": [
+                418,
+                435
+              ],
+              "peak_tokens": 435,
+              "total_tokens": 853
+            },
+            "projected": {
+              "bytes": [
+                719,
+                751
+              ],
+              "peak_bytes": 751,
+              "total_bytes": 1470,
+              "tokens": [
+                275,
+                292
+              ],
+              "peak_tokens": 292,
+              "total_tokens": 567
+            }
+          },
+          "second_in_tail": false
+        },
+        {
+          "size": 1001,
+          "phase": "shift",
+          "expected": 998,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 998,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "4",
+                1
+              ],
+              [
+                "5",
+                1
+              ],
+              [
+                "6",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 12,
+            "range_calls": 1,
+            "range_rows": 998,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "4",
+                1
+              ],
+              [
+                "5",
+                1
+              ],
+              [
+                "6",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          }
+        },
+        {
+          "size": 1001,
+          "phase": "edit",
+          "expected": 1001,
+          "scan": {
+            "selects": 6,
+            "range_calls": 1,
+            "range_rows": 1000,
+            "verified_rows": 0,
+            "snapshots": 0,
+            "ok": false,
+            "status": "unavailable",
+            "refs": [],
+            "warnings": [
+              "partial_coverage"
+            ],
+            "calls": 0
+          },
+          "jit": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 1000,
+            "verified_rows": 0,
+            "snapshots": 0,
+            "ok": false,
+            "status": "unavailable",
+            "refs": [],
+            "warnings": [
+              "partial_coverage"
+            ],
+            "calls": 0
+          }
+        },
+        {
+          "size": 1001,
+          "phase": "delete",
+          "expected": 1000,
+          "scan": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 1000,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                2
+              ],
+              [
+                "3",
+                1
+              ],
+              [
+                "4",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          },
+          "jit": {
+            "selects": 12,
+            "range_calls": 1,
+            "range_rows": 1000,
+            "verified_rows": 3,
+            "snapshots": 0,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "1",
+                2
+              ],
+              [
+                "3",
+                1
+              ],
+              [
+                "4",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          }
+        },
+        {
+          "size": 1001,
+          "phase": "late",
+          "expected": 1001,
+          "scan": {
+            "selects": 6,
+            "range_calls": 1,
+            "range_rows": 1000,
+            "verified_rows": 0,
+            "snapshots": 0,
+            "ok": false,
+            "status": "unavailable",
+            "refs": [],
+            "warnings": [
+              "partial_coverage"
+            ],
+            "calls": 0
+          },
+          "jit": {
+            "selects": 9,
+            "range_calls": 1,
+            "range_rows": 1000,
+            "verified_rows": 0,
+            "snapshots": 0,
+            "ok": false,
+            "status": "unavailable",
+            "refs": [],
+            "warnings": [
+              "partial_coverage"
+            ],
+            "calls": 0
+          }
+        },
+        {
+          "size": 1001,
+          "phase": "refreshed",
+          "expected": 1001,
+          "scan": {
+            "selects": 6,
+            "range_calls": 1,
+            "range_rows": 1000,
+            "verified_rows": 0,
+            "snapshots": 0,
+            "ok": false,
+            "status": "unavailable",
+            "refs": [],
+            "warnings": [
+              "partial_coverage"
+            ],
+            "calls": 0
+          },
+          "jit": {
+            "selects": 8,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 3,
+            "snapshots": 1,
+            "ok": true,
+            "status": "ok",
+            "refs": [
+              [
+                "0",
+                1
+              ],
+              [
+                "1",
+                2
+              ],
+              [
+                "3",
+                1
+              ]
+            ],
+            "warnings": [],
+            "calls": 1
+          }
+        }
+      ],
+      "details": {
+        "prefetch": {
+          "selects": 3,
+          "range_calls": 0,
+          "range_rows": 0,
+          "verified_rows": 3,
+          "snapshots": 0
+        },
+        "none": {
+          "eager_use": {
+            "selects": 0,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "jit": {
+            "selects": 0,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "ok": true
+        },
+        "second": {
+          "eager_use": {
+            "selects": 2,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "jit": {
+            "selects": 1,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 1,
+            "snapshots": 0
+          },
+          "ok": true
+        },
+        "all": {
+          "eager_use": {
+            "selects": 2,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "jit": {
+            "selects": 1,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 3,
+            "snapshots": 0
+          },
+          "ok": true
+        },
+        "edit": {
+          "eager_use": {
+            "selects": 3,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "jit": {
+            "selects": 1,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "ok": true
+        },
+        "delete": {
+          "eager_use": {
+            "selects": 3,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "jit": {
+            "selects": 1,
+            "range_calls": 0,
+            "range_rows": 0,
+            "verified_rows": 0,
+            "snapshots": 0
+          },
+          "ok": true
+        }
+      }
+    }
+  ]
+}

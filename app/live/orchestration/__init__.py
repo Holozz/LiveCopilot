@@ -41,6 +41,7 @@ class State(TypedDict, total=False):
     progress: Progress | None
     plan: TaskPlan
     required_plan: TaskPlan
+    allow_repair: bool
     result: LiveResult
 
 
@@ -97,11 +98,29 @@ async def route(state: State) -> dict[str, Any]:
     return {"plan": template(ctx, req)}
 
 
+def _observed_topics(task: TaskSpec, prev: TaskResult) -> bool:
+    """Only topic-based creative drafts can use an incompletely covered window."""
+    return (
+        task.capability == "draft"
+        and isinstance(prev.typed_output, Analysis)
+        and prev.warnings == ("partial_coverage",)
+        and prev.error_code is None
+        and {r.field for r in task.inputs if r.task_id == prev.task_id} == {"window", "topics"}
+        and any(word in task.goal for word in ("话题", "热词", "讨论什么"))
+        and not any(
+            word in task.goal
+            for word in ("情绪", "情感", "气氛", "氛围", "数量", "多少", "总数", "占比", "精确")
+        )
+    )
+
+
 def project(task: TaskSpec, done: dict[str, TaskResult]) -> tuple[TaskInput, ...] | None:
     values: dict[str, dict[str, Any]] = {}
     for ref in task.inputs:
         prev = done[ref.task_id]
-        if prev.status != "ok" and not (prev.status == "partial" and ref.allow_partial):
+        if prev.status != "ok" and not (
+            prev.status == "partial" and (ref.allow_partial or _observed_topics(task, prev))
+        ):
             return None
         value = getattr(prev.typed_output, ref.field, None)
         if not value:
@@ -181,7 +200,7 @@ async def execute(state: State) -> dict[str, LiveResult]:
         ready = [t for t in tasks if t.task_id not in done and done.keys() >= set(t.depends_on)]
         batch_tasks = ready[: state["budget"].limits.concurrency]
         for i, task in enumerate(batch_tasks):
-            if task.capability != "draft" or replanned:
+            if task.capability != "draft" or replanned or not state["allow_repair"]:
                 continue
             if project(task, done) is not None:
                 continue
@@ -218,7 +237,8 @@ async def execute(state: State) -> dict[str, LiveResult]:
         if isinstance(out, Answer):
             lines.append(out.text)
         elif isinstance(out, Analysis):
-            lines.append(f"弹幕共 {out.message_count} 条。" + "、".join(out.topics))
+            prefix = "覆盖不完整，仅观察到弹幕" if "partial_coverage" in r.warnings else "弹幕共"
+            lines.append(f"{prefix} {out.message_count} 条。" + "、".join(out.topics))
         elif isinstance(out, Draft):
             lines.extend(c.text for c in out.candidates)
     status = (
@@ -247,9 +267,12 @@ def next_node(state: State) -> str:
 
 
 class LiveGraph:
-    def __init__(self, llm: LLMProvider, limits: BudgetLimits = BudgetLimits()):
+    def __init__(
+        self, llm: LLMProvider, limits: BudgetLimits = BudgetLimits(), *, allow_repair: bool = True
+    ):
         self.llm = llm
         self.limits = limits
+        self.allow_repair = allow_repair
         graph = StateGraph(State)
         graph.add_node("route", route)
         graph.add_node("planning", self.plan)
@@ -302,14 +325,18 @@ class LiveGraph:
             for t in plan.tasks
         }
         prompt = (
-            "只返回 JSON。分析、问答、草稿分别对应 analysis、qa、draft。"
-            "additional_capabilities 可列出用户明确请求但下列任务遗漏的能力。"
-            "禁止新增用户没有请求的能力，禁止修改房间、场次、时间和来源。"
-            f"可补充能力 {json.dumps(extra_allowed)}。补充能力时省略 dependencies，由程序构造依赖。"
-            "仅修订已有任务时，dependencies 将每个任务 ID 映射到输入数组。独立项用 []。"
-            "保留全部必需输入。只有 draft 可依赖 analysis 的 window、topics 或 qa 的 claims。"
-            "仅在必需输入列出时使用 sentiment。"
-            f"任务 {spec}。最小合法方案 {json.dumps({'dependencies': required})}"
+            "检查直播助手的任务清单，只返回 JSON。无需直播原文，不回答用户，不修改授权范围。"
+            "先判断用户明确要求的动作。统计弹幕、观众讨论内容和热词属于 analysis。"
+            "查主播说过什么、发生时间或原因属于 qa。创作、改写弹幕属于 draft。"
+            "分析观众话题后据此写弹幕只需要 analysis 和 draft，不需要 qa。"
+            f"当前已经安排了{json.dumps(list(spec.values()))}。"
+            "默认返回 {}。只有清单缺少用户明确要求的动作时，才返回"
+            '{"additional_capabilities":["缺少的能力名"]}，只填差集，不得重复已有能力。'
+            "如果动作齐全但用户另指定了草稿输入，可单独返回 dependencies，"
+            "不得与 additional_capabilities 同时出现。保留全部必需输入，"
+            "只允许追加 analysis 的 window、topics 或 qa 的 claims。"
+            f"任务编号对应的能力为{json.dumps(spec)}。"
+            f"最小合法方案 {json.dumps({'dependencies': required})}"
         )
         text = request.message
         ticket = await budget.reserve("model", len((prompt + text).encode()) + 512)
@@ -340,6 +367,14 @@ class LiveGraph:
             return {"plan": bound, "required_plan": required_plan}
         except Exception:
             # One deterministic repair. Never rerun a completed branch.
+            if not self.allow_repair:
+                return finish(
+                    state,
+                    kind="TASK",
+                    status="unavailable",
+                    error_code="invalid_plan",
+                    answer="无法在当前范围执行任务。",
+                )
             if state["progress"]:
                 await state["progress"]("replan", "started")
             return {"plan": plan.model_copy(update={"plan_revision": 2}), "required_plan": plan}
@@ -357,6 +392,7 @@ class LiveGraph:
             context=context,
             request=request,
             budget=SharedBudget(self.limits),
+            allow_repair=self.allow_repair,
             handlers=handlers,
             progress=progress,
         )

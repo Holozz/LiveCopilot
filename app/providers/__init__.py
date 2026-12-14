@@ -1,7 +1,7 @@
 """Provider implementations for LLM, embedding and rerank."""
 
 from app.providers.base import EmbeddingProvider, LLMProvider, RerankProvider
-from app.providers.deepseek import DeepSeekProvider
+from app.providers.deepseek import DeepSeekProvider, GLMProvider
 from app.providers.embeddings import (
     BgeM3EmbeddingProvider,
     HashEmbeddingProvider,
@@ -17,6 +17,7 @@ __all__ = [
     "DeepSeekProvider",
     "EmbeddingProvider",
     "FakeLLMProvider",
+    "GLMProvider",
     "HashEmbeddingProvider",
     "LLMProvider",
     "LexicalRerankProvider",

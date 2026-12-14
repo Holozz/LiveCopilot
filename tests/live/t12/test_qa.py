@@ -78,6 +78,16 @@ async def test_reaction_locates_nearby_transcript_without_claiming_cause(store):
     assert restricted.error_code == "insufficient_evidence"
 
 
+async def test_reaction_uses_attributed_extracts_even_with_model(store):
+    await seed(store)
+    await store.append(event("4", 486000, "哈哈哈", target=DANMAKU))
+    model = AsyncMock()
+    result = await run(store, "主播刚才为什么突然笑了", llm=model)
+    model.generate.assert_not_awaited()
+    assert "弹幕不能证明主播发笑" in result.typed_output.text
+    assert {c.source_type for c in result.evidence_refs} == {"transcript", "danmaku"}
+
+
 async def test_reaction_alone_does_not_answer_speaker_question(store):
     await store.append(event("4", 486000, "哈哈哈", target=DANMAKU))
     result = await run(store, "主播为什么突然笑了")

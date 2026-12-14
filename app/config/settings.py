@@ -48,11 +48,15 @@ class Settings(BaseSettings):
     live_worker_sessions: tuple[LiveWorkerSession, ...] = Field(default=(), max_length=32)
     live_worker_rooms: tuple[LiveWorkerRoom, ...] = Field(default=(), max_length=32)
     live_poll_seconds: float = Field(default=3.0, ge=1, le=60)
+    live_active_poll_seconds: float | None = Field(default=None, ge=0.25, le=60)
     streamhub_auth_url: str = ""
     streamhub_live_url: str = ""
     streamhub_copilot_token: SecretStr = SecretStr("")
     streamhub_copilot_sync_token: SecretStr = SecretStr("")
 
+    llm_provider: Literal["deepseek", "glm"] = "deepseek"
+    glm_api_key: SecretStr = SecretStr("")
+    glm_model: Literal["glm-4.5-air", "glm-4.7"] = "glm-4.5-air"
     deepseek_api_key: SecretStr = SecretStr("")
     deepseek_base_url: str = "https://api.deepseek.com"
     deepseek_model: str = "deepseek-chat"
@@ -109,6 +113,8 @@ class Settings(BaseSettings):
 
     @property
     def llm_configured(self) -> bool:
+        if self.llm_provider == "glm":
+            return bool(self.glm_api_key.get_secret_value().strip())
         return bool(self.deepseek_api_key.get_secret_value())
 
     @property
