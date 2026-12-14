@@ -84,7 +84,7 @@ def stats(rows):
 
 
 async def evaluate(index, encoder, data):
-    now = datetime.now(UTC)
+    now = datetime.now(UTC).replace(microsecond=0)
     target = Target(
         room_id="42",
         live_session_id="501",
