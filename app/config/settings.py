@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     live_worker_sessions: tuple[LiveWorkerSession, ...] = Field(default=(), max_length=32)
     live_worker_rooms: tuple[LiveWorkerRoom, ...] = Field(default=(), max_length=32)
     live_poll_seconds: float = Field(default=3.0, ge=1, le=60)
+    live_active_poll_seconds: float | None = Field(default=None, ge=0.25, le=60)
     streamhub_auth_url: str = ""
     streamhub_live_url: str = ""
     streamhub_copilot_token: SecretStr = SecretStr("")

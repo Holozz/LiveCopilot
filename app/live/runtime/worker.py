@@ -153,12 +153,12 @@ class LiveWorker:
         assert consumer.last_stats is not None
         self._windows[key] = (through, target.to_ms, consumer.last_stats.count)
 
-    async def _index(self, target: Target) -> int:
+    async def _index(self, target: Target) -> int | None:
         assert self.index is not None
         version = await self.store.version(target)
         progress = version.indexed_through
         if progress == version.change_seq:
-            return 0
+            return None
         batch = await self.store.changes("index", target, progress, self.index.batch_size)
         if not batch:
             raise ValueError("missing pending index batch")
@@ -171,7 +171,7 @@ class LiveWorker:
         ):
             raise PermissionError("index batch includes events beyond trusted worker scope")
         through = await self.index.process(batch, version, progress)
-        return version.change_seq - through
+        return version.change_seq - through if through > progress else None
 
     async def _stage(
         self, name: str, run: Callable[[], Awaitable[object]], timeout: float
@@ -189,19 +189,19 @@ class LiveWorker:
 
     async def _consume(
         self, assignment: LiveWorkerSession | LiveWorkerRoom, visited: set[tuple[str, str]]
-    ) -> None:
+    ) -> bool:
         try:
             async with asyncio.timeout(_DEADLINE):
                 resolved = await self._scope(assignment)
         except Exception as exc:
             logger.warning("live_worker_scope_unavailable error=%s", type(exc).__name__)
-            return
+            return False
         if resolved is None:
-            return
+            return False
         scope, target = resolved
         key = (target.room_id, target.live_session_id)
         if key in visited:
-            return
+            return False
         visited.add(key)
         replay = self.replay
         closed = target.ended_at_utc is not None
@@ -231,8 +231,9 @@ class LiveWorker:
             if coverage == "complete" and closed:
                 self._closed.add(key)
                 self._closing.pop(key, None)
+        remaining = None
         if self.index:
-            await self._stage(
+            remaining = await self._stage(
                 "index",
                 lambda: self._index(target),
                 min(_DEADLINE, (scope.expires_at_utc - utcnow()).total_seconds()),
@@ -255,7 +256,12 @@ class LiveWorker:
                 min(_DEADLINE, (scope.expires_at_utc - utcnow()).total_seconds()),
             )
 
-    async def run_once(self) -> None:
+        # Zero remaining still means a batch was committed. Overlap-only syncs
+        # do not advance the index and must not keep polling at the fast rate.
+        return remaining is not None and (not closed or bool(remaining))
+
+    async def run_once(self) -> bool:
+        active = False
         async with self._lock() as acquired:
             if acquired:
                 visited: set[tuple[str, str]] = set()
@@ -264,16 +270,21 @@ class LiveWorker:
                     *self.rooms,
                 )
                 for assignment in assignments:
-                    await self._consume(assignment, visited)
+                    if await self._consume(assignment, visited):
+                        active = True
+        return active
 
     async def run(self) -> None:
         try:
             while True:
+                delay = self.settings.live_poll_seconds
                 try:
-                    await self.run_once()
+                    active = await self.run_once()
+                    if active and self.settings.live_active_poll_seconds is not None:
+                        delay = min(delay, self.settings.live_active_poll_seconds)
                 except Exception as exc:
                     logger.warning("live_worker_pass_failed error=%s", type(exc).__name__)
-                await asyncio.sleep(self.settings.live_poll_seconds)
+                await asyncio.sleep(delay)
         finally:
             if self._lock_engine:
                 await self._lock_engine.dispose()

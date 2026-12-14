@@ -62,6 +62,8 @@ CROSS_ENCODER_ENABLED=false
 UNSTRUCTURED_ENABLED=false
 ```
 
+配置并启用直播索引消费者后，可选设 `LIVE_ACTIVE_POLL_SECONDS=0.25`。索引推进后缩短下一轮等待，空闲时恢复 `LIVE_POLL_SECONDS`（默认 3 秒）。仅同步弹幕但未启用索引的配置不触发加速。此选项会增加整个 Worker 的授权和同步请求，见[轮询评测](live-acceptance/worker-poll.md)。
+
 在同一目录迁移新库并启动 API。Alembic 通过进程变量读取迁移目标，确保它与应用连接同一份文件。示例监听所有网卡以供容器访问，适用于受信任的本地开发网络。
 
 ```powershell

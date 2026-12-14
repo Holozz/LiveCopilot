@@ -1,8 +1,9 @@
 import asyncio
 from datetime import timedelta
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, call, patch
 
 import httpx
+import pytest
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.config.settings import LiveWorkerRoom, LiveWorkerSession, Settings
@@ -138,6 +139,64 @@ async def test_worker_lock_has_one_holder(tmp_path):
                     finish.set()
             await right.run_once()
             right._consume.assert_awaited_once()
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.parametrize(("active", "expected"), [(None, 3), (0.25, 0.25), (5, 3)])
+async def test_worker_shortens_only_the_next_poll_after_progress(tmp_path, active, expected):
+    engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path / 'poll.db'}")
+    settings = Settings(
+        live_analysis_enabled=True,
+        live_poll_seconds=3,
+        live_active_poll_seconds=active,
+        live_worker_rooms=(LiveWorkerRoom(principal_id="7", room_id="42"),),
+        streamhub_copilot_sync_token="",
+    )
+    try:
+        async with httpx.AsyncClient() as http:
+            worker = LiveWorker(
+                settings, SqlEventStore(engine), StreamHub(settings, http), http, None
+            )
+            worker.run_once = AsyncMock(
+                side_effect=[True, False, OSError(), asyncio.CancelledError()]
+            )
+            with patch("app.live.runtime.worker.asyncio.sleep", new_callable=AsyncMock) as sleep:
+                with pytest.raises(asyncio.CancelledError):
+                    await worker.run()
+                assert sleep.await_args_list == [call(expected), call(3), call(3)]
+    finally:
+        await engine.dispose()
+
+
+async def test_worker_activity_requires_committed_index_progress(tmp_path):
+    engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path / 'progress.db'}")
+    now = utcnow().replace(microsecond=0)
+    live = DANMAKU.model_copy(
+        update={"started_at_utc": now - timedelta(hours=1), "ended_at_utc": None}
+    )
+    scope = AccessScope(
+        principal_id="7",
+        authz_version="test",
+        expires_at_utc=now + timedelta(minutes=1),
+        ranges=(live,),
+    )
+    settings = Settings(
+        live_worker_rooms=(LiveWorkerRoom(principal_id="7", room_id=live.room_id),),
+        streamhub_copilot_sync_token="",
+    )
+    try:
+        async with httpx.AsyncClient() as http:
+            hub = StreamHub(settings, http)
+            hub.fetch_scope = AsyncMock(return_value=scope)
+            worker = LiveWorker(settings, SqlEventStore(engine), hub, http, AsyncMock())
+            worker._index = AsyncMock(side_effect=[0, None, OSError(), 0, 2])
+            assert await worker.run_once()
+            assert not await worker.run_once()
+            assert not await worker.run_once()
+            hub.fetch_scope.return_value = scope.model_copy(update={"ranges": (DANMAKU,)})
+            assert not await worker.run_once()
+            assert await worker.run_once()
     finally:
         await engine.dispose()
 
